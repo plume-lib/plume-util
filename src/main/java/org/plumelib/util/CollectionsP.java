@@ -425,9 +425,8 @@ public final class CollectionsP {
       return Arrays.deepEquals(oa1, oa2);
     }
 
-    if (o1 instanceof List<?> && o2 instanceof List<?>) {
-      List<? extends @Signed Object> l1 = (List<? extends @Signed Object>) o1;
-      List<? extends @Signed Object> l2 = (List<? extends @Signed Object>) o2;
+    if (o1 instanceof List<? extends @Signed Object> l1
+        && o2 instanceof List<? extends @Signed Object> l2) {
       int l1size = l1.size();
       if (l1size != l2.size()) {
         return false;
@@ -533,11 +532,7 @@ public final class CollectionsP {
       for (int i = 0; i < size; i++) {
         TO eltResult = f.apply(list.get(i));
         if (!(removeNull && eltResult == null)) {
-          @SuppressWarnings({
-            "UnusedVariable",
-            "PMD.UnusedLocalVariable",
-            "keyfor:argument" // confusing generics error
-          })
+          @SuppressWarnings({"UnusedVariable", "PMD.UnusedLocalVariable"})
           boolean ignore = result.add(eltResult);
         }
       }
@@ -552,11 +547,7 @@ public final class CollectionsP {
     for (FROM elt : iterable) {
       TO eltResult = f.apply(elt);
       if (!(removeNull && eltResult == null)) {
-        @SuppressWarnings({
-          "UnusedVariable",
-          "PMD.UnusedLocalVariable",
-          "keyfor:argument" // confusing generics error
-        })
+        @SuppressWarnings({"UnusedVariable", "PMD.UnusedLocalVariable"})
         boolean ignore = result.add(eltResult);
       }
     }
@@ -635,11 +626,7 @@ public final class CollectionsP {
     for (int i = 0; i < size; i++) {
       TO eltResult = f.apply(a[i]);
       if (!(removeNull && eltResult == null)) {
-        @SuppressWarnings({
-          "UnusedVariable",
-          "PMD.UnusedLocalVariable",
-          "keyfor:argument" // confusing generics error
-        })
+        @SuppressWarnings({"UnusedVariable", "PMD.UnusedLocalVariable"})
         boolean ignore = result.add(eltResult);
       }
     }

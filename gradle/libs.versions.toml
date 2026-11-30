@@ -1,6 +1,6 @@
 [versions]
 
-checker-framework = "4.4.0"
+checker-framework = "4.4.1-SNAPSHOT"
 
 google-java-format = "2.0.0"
 
@@ -12,7 +12,7 @@ junit-jupiter = "6.1.3"
 
 ktfmt = "0.64"
 
-pmd = "7.29.0"
+pmd = "7.30.0"
 
 [libraries]
 
@@ -24,7 +24,7 @@ pmd = "7.29.0"
 # `checkerFramework.version`.
 checker-framework = { module = "org.checkerframework:checker", version.ref = "checker-framework" }
 
-error-prone-core = { module = "com.google.errorprone:error_prone_core", version = "2.52.0" }
+error-prone-core = { module = "com.google.errorprone:error_prone_core", version = "2.53.0" }
 
 # Version only:  Spotless resolves google-java-format itself.
 google-java-format = { module = "com.google.googlejavaformat:google-java-format", version.ref = "google-java-format" }
@@ -54,7 +54,7 @@ require-javadoc = { module = "org.plumelib:require-javadoc", version = "3.0.0" }
 
 [plugins]
 
-com-diffplug-spotless = { id = "com.diffplug.spotless", version = "8.11.0" }
+com-diffplug-spotless = { id = "com.diffplug.spotless", version = "8.12.0" }
 
 com-gradleup-shadow = { id = "com.gradleup.shadow", version = "9.6.1" }
 
