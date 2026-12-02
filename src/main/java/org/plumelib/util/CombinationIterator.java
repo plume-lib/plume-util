@@ -96,7 +96,10 @@ public class CombinationIterator<T> implements Iterator<List<T>> {
   }
 
   /** Advance {@code #nextValue} to the next value, or to null if there are no more values. */
-  @SuppressWarnings("nullness:dereference.of.nullable") // nextValue is non-null throughout the body
+  @SuppressWarnings({
+    "nullness:dereference.of.nullable", // nextValue is non-null throughout the body
+    "allcheckers:purity.incorrect.sideeffectsonly", // iterators[i] is assigned a fresh iterator
+  })
   @RequiresNonNull("nextValue")
   @SideEffectsOnly("this")
   private void advanceNext(@GuardSatisfied CombinationIterator<T> this) {
