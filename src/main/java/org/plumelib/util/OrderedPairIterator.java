@@ -91,7 +91,7 @@ public class OrderedPairIterator<T extends @Nullable Object>
    * @param comparator determines whether two elements are equal and should be paired together
    */
   public @Unshrinkable OrderedPairIterator(
-      Iterator<T> itor1, Iterator<T> itor2, Comparator<T> comparator) {
+      Iterator<T> itor1, Iterator<T> itor2, Comparator<? super T> comparator) {
     this(itor1, itor2);
     this.comparator = comparator;
   }
@@ -173,25 +173,12 @@ public class OrderedPairIterator<T extends @Nullable Object>
       } else {
         int comparison;
         // Either T extends Comparable<T>, or else a comparator was passed in.
-        try {
-          if (comparator == null) {
-            @SuppressWarnings("unchecked")
-            Comparable<@NonNull T> cble1 = (Comparable<@NonNull T>) next1;
-            comparison = cble1.compareTo(next2);
-          } else {
-            comparison = comparator.compare(next1, next2);
-          }
-        } catch (NullPointerException npe) {
-          // Either one of the arguments is null, or the comparator is buggy
-          if (next1 == null && next2 == null) {
-            comparison = 0;
-          } else if (next1 == null && next2 != null) {
-            comparison = -1;
-          } else if (next1 != null && next2 == null) {
-            comparison = 1;
-          } else {
-            throw new RuntimeException("this can't happen " + next1 + " " + next2, npe);
-          }
+        if (comparator == null) {
+          @SuppressWarnings("unchecked")
+          Comparable<@NonNull T> cble1 = (Comparable<@NonNull T>) next1;
+          comparison = cble1.compareTo(next2);
+        } else {
+          comparison = comparator.compare(next1, next2);
         }
         if (comparison < 0) {
           return return1();
