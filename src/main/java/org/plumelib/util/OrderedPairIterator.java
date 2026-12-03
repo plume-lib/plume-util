@@ -63,13 +63,18 @@ public class OrderedPairIterator<T extends @Nullable Object>
 
   /**
    * Creates an iterator that returns pairs, where each pair contains an element from each iterator
-   * and the two elements are equal.
+   * and the two elements are equal according to their natural ordering.
+   *
+   * <p>{@code T} must implement {@code Comparable<? super T>}. Otherwise, {@link #next} throws a
+   * {@link ClassCastException} when it compares an element of {@code itor1} with an element of
+   * {@code itor2}. To pair elements that are not {@code Comparable}, use the constructor that takes
+   * a {@link Comparator}.
    *
    * @param itor1 iterator for first elements of pairs
    * @param itor2 iterator for second elements of pairs
    */
-  // For this constructor, the arg type is actually Iterator<T extends
-  // Comparable<T>>, but T is already bound above and can't be changed.
+  // The type system cannot enforce the requirement on T, because a constructor cannot further
+  // bound the class's type parameter T.
   public @Unshrinkable OrderedPairIterator(Iterator<T> itor1, Iterator<T> itor2) {
     this.itor1 = itor1;
     this.itor2 = itor2;
