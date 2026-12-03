@@ -177,6 +177,7 @@ final class OrderedPairIteratorTest {
   }
 
   @Test
+  @SuppressWarnings("PMD.AvoidThrowingNullPointerException") // tests a comparator that throws NPE
   void testComparatorNullPointerException() {
     NullPointerException npe = new NullPointerException("from the comparator");
     Comparator<Integer> buggyComparator =
@@ -190,6 +191,10 @@ final class OrderedPairIteratorTest {
   }
 
   /** An element whose {@code compareTo} method always throws the same NullPointerException. */
+  @SuppressWarnings({
+    "PMD.AvoidThrowingNullPointerException", // tests a compareTo that throws NPE
+    "PMD.OverrideBothEqualsAndHashCodeOnComparable", // only compareTo is called
+  })
   private static final class BuggyComparable implements Comparable<BuggyComparable> {
 
     /** The exception that {@link #compareTo} throws. */
