@@ -1,9 +1,13 @@
 package org.plumelib.util;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
 import org.checkerframework.checker.nullness.qual.Nullable;
 import org.checkerframework.common.value.qual.ArrayLen;
 import org.junit.jupiter.api.Test;
@@ -168,6 +172,19 @@ final class OrderedPairIteratorTest {
           {28, NULL},
           {30, 30},
         });
+  }
+
+  @Test
+  void testComparatorNullPointerException() {
+    NullPointerException npe = new NullPointerException("from the comparator");
+    Comparator<Integer> buggyComparator =
+        (i1, i2) -> {
+          throw npe;
+        };
+    OrderedPairIterator<Integer> opi =
+        new OrderedPairIterator<>(
+            Arrays.asList(1).iterator(), Arrays.asList(1).iterator(), buggyComparator);
+    assertSame(npe, assertThrows(NullPointerException.class, opi::next));
   }
 
   /**
