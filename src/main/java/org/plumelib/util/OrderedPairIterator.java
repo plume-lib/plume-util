@@ -38,7 +38,7 @@ import org.checkerframework.dataflow.qual.SideEffectsOnly;
  * @param <T> the element type of each component iterator; this OrderedPairIterator has elements of
  *     type {@code IPair<T,T>}
  */
-// T need not extend Comparable<T>, because a comparator can be passed in.
+// T need not extend Comparable<? super T>, because a comparator can be passed in.
 // TODO: Make this use IPair instead?
 public class OrderedPairIterator<T extends @Nullable Object>
     implements Iterator<IPair<@Nullable T, @Nullable T>> {
@@ -62,19 +62,21 @@ public class OrderedPairIterator<T extends @Nullable Object>
   private @Nullable Comparator<? super T> comparator;
 
   /**
-   * Creates an iterator that returns pairs, where each pair contains an element from each iterator
-   * and the two elements are equal according to their natural ordering.
+   * Creates an iterator that pairs equal elements of {@code itor1} and {@code itor2}, according to
+   * their natural ordering. If an element has no equal element in the other iterator, then the
+   * iterator pairs the element with null.
    *
-   * <p>{@code T} must implement {@code Comparable<? super T>}. Otherwise, {@link #next} throws a
-   * {@link ClassCastException} when it compares an element of {@code itor1} with an element of
-   * {@code itor2}. To pair elements that are not {@code Comparable}, use the constructor that takes
-   * a {@link Comparator}.
+   * <p>Each element of {@code itor1} must be a {@link Comparable} whose {@code compareTo} method
+   * accepts the elements of {@code itor2}, as when {@code T} implements {@code Comparable<? super
+   * T>}. Otherwise, {@link #next} throws a {@link ClassCastException} when it compares an element
+   * of {@code itor1} with an element of {@code itor2}. To pair elements that are not {@code
+   * Comparable}, use the constructor that takes a {@link Comparator}.
    *
    * @param itor1 iterator for first elements of pairs
    * @param itor2 iterator for second elements of pairs
    */
-  // The type system cannot enforce the requirement on T, because a constructor cannot further
-  // bound the class's type parameter T.
+  // This constructor cannot require at compile time that T implements Comparable, because a
+  // constructor cannot further bound the class's type parameter T.
   public @Unshrinkable OrderedPairIterator(Iterator<T> itor1, Iterator<T> itor2) {
     this.itor1 = itor1;
     this.itor2 = itor2;
@@ -83,8 +85,9 @@ public class OrderedPairIterator<T extends @Nullable Object>
   }
 
   /**
-   * Creates an iterator that returns pairs, where each pair contains an element from each iterator
-   * and the two elements are equal according to the comparator.
+   * Creates an iterator that pairs equal elements of {@code itor1} and {@code itor2}, according to
+   * {@code comparator}. If an element has no equal element in the other iterator, then the iterator
+   * pairs the element with null.
    *
    * @param itor1 iterator for first elements of pairs
    * @param itor2 iterator for second elements of pairs
@@ -172,7 +175,8 @@ public class OrderedPairIterator<T extends @Nullable Object>
         return return1();
       } else {
         int comparison;
-        // Either T extends Comparable<T>, or else a comparator was passed in.
+        // Either each element of itor1 is a Comparable that accepts the elements of itor2, or else
+        // a comparator was passed in.
         try {
           if (comparator == null) {
             @SuppressWarnings("unchecked")
