@@ -7,6 +7,7 @@ import org.checkerframework.checker.initialization.qual.UnknownInitialization;
 import org.checkerframework.checker.lock.qual.GuardSatisfied;
 import org.checkerframework.checker.modifiability.qual.Shrinkable;
 import org.checkerframework.checker.modifiability.qual.Unshrinkable;
+import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
 import org.checkerframework.checker.nullness.qual.RequiresNonNull;
 import org.checkerframework.dataflow.qual.SideEffectsOnly;
@@ -169,13 +170,8 @@ public class OrderedPairIterator<T extends @Nullable Object>
         // Either T extends Comparable<T>, or else a comparator was passed in.
         try {
           if (comparator == null) {
-            // This code creates bytecodes that ASM rejects; thus, the classfiles cannot be
-            // processed by Gradle, shadowJar, or other tools.  I'm not sure where the fault lies;
-            // for now, remove the annotations.
-            // @SuppressWarnings("unchecked")
-            // Comparable<@NonNull T> cble1 = (Comparable<@NonNull T>) next1;
-            @SuppressWarnings({"unchecked", "nullness"})
-            Comparable<T> cble1 = (Comparable<T>) next1;
+            @SuppressWarnings("unchecked")
+            Comparable<@NonNull T> cble1 = (Comparable<@NonNull T>) next1;
             comparison = cble1.compareTo(next2);
           } else {
             comparison = comparator.compare(next1, next2);
