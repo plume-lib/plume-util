@@ -801,10 +801,9 @@ public class ArrayMap<K extends @UnknownSignedness Object, V extends @UnknownSig
     @Pure
     @Override
     public boolean contains(@GuardSatisfied @Nullable @UnknownSignedness Object o) {
-      if (!(o instanceof Map.Entry)) {
+      if (!(o instanceof Map.Entry<?, ?> e)) {
         return false;
       }
-      Map.Entry<?, ?> e = (Map.Entry<?, ?>) o;
       Object key = e.getKey();
       Object value = e.getValue();
       return containsEntry(key, value);
@@ -817,8 +816,7 @@ public class ArrayMap<K extends @UnknownSignedness Object, V extends @UnknownSig
     @Override
     public boolean remove(
         @Shrinkable EntrySet this, @GuardSatisfied @Nullable @UnknownSignedness Object o) {
-      if (o instanceof Map.Entry) {
-        Map.Entry<?, ?> e = (Map.Entry<?, ?>) o;
+      if (o instanceof Map.Entry<?, ?> e) {
         Object key = e.getKey();
         Object value = e.getValue();
         return ArrayMap.this.remove(key, value);
@@ -1152,20 +1150,20 @@ public class ArrayMap<K extends @UnknownSignedness Object, V extends @UnknownSig
     if (size == 0) {
       return "{}";
     }
-    StringBuilder sb = new StringBuilder(16 * size);
-    sb.append('{');
+    StringBuilder result = new StringBuilder(16 * size);
+    result.append('{');
     for (int i = 0; i < size; i++) {
       if (i != 0) {
-        sb.append(", ");
+        result.append(", ");
       }
       K key = keys[i];
       V value = values[i];
-      sb.append(key == this ? "(this Map)" : key);
-      sb.append('=');
-      sb.append(value == this ? "(this Map)" : value);
+      result.append(key == this ? "(this Map)" : key);
+      result.append('=');
+      result.append(value == this ? "(this Map)" : value);
     }
-    sb.append('}');
-    return sb.toString();
+    result.append('}');
+    return result.toString();
   }
 
   // Defaultable methods
