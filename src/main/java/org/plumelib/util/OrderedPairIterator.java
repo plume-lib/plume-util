@@ -18,8 +18,9 @@ import org.checkerframework.dataflow.qual.SideEffectsOnly;
  * in the other iterator, then the element is paired with null.
  *
  * <p>Neither input iterator is permitted to yield null, because a pair uses null to mean that an
- * element has no equal element in the other iterator. If an input iterator yields null, then the
- * constructor or {@link #next} throws a {@link NullPointerException}.
+ * element has no equal element in the other iterator. If an input iterator yields null, then {@link
+ * #next} returns the pairs that precede the null element, and thereafter {@link #hasNext} returns
+ * true and {@link #next} throws a {@link NullPointerException}.
  *
  * <p>For example, suppose that the inputs are
  *
@@ -60,6 +61,18 @@ public class OrderedPairIterator<T extends Object>
   private @Nullable T next2;
 
   /**
+   * True if itor1 has yielded null. Then next1 is null, and {@link #next} throws a {@link
+   * NullPointerException}, because it cannot order null with respect to other elements.
+   */
+  private boolean itor1YieldedNull;
+
+  /**
+   * True if itor2 has yielded null. Then next2 is null, and {@link #next} throws a {@link
+   * NullPointerException}, because it cannot order null with respect to other elements.
+   */
+  private boolean itor2YieldedNull;
+
+  /**
    * The comparator to be used to compare elements from the two iterators, to determine whether they
    * match. Null to use the natural comparison.
    */
@@ -97,40 +110,34 @@ public class OrderedPairIterator<T extends Object>
 
   /**
    * Set the next1 variable to the next element of itor1, or to null if itor1 has no more elements.
-   *
-   * @throws NullPointerException if itor1 yields null
+   * Set itor1YieldedNull to true if itor1 yields null.
    */
   @RequiresNonNull("itor1")
   @SideEffectsOnly("this")
   private void setnext1(@GuardSatisfied @UnknownInitialization OrderedPairIterator<T> this) {
-    next1 = itor1.hasNext() ? nonNullElement(itor1.next()) : null;
+    if (itor1.hasNext()) {
+      next1 = itor1.next();
+      // The type system forbids a null element, but an unchecked client can supply one.
+      itor1YieldedNull = (next1 == null);
+    } else {
+      next1 = null;
+    }
   }
 
   /**
    * Set the next2 variable to the next element of itor2, or to null if itor2 has no more elements.
-   *
-   * @throws NullPointerException if itor2 yields null
+   * Set itor2YieldedNull to true if itor2 yields null.
    */
   @RequiresNonNull("itor2")
   @SideEffectsOnly("this")
   private void setnext2(@GuardSatisfied @UnknownInitialization OrderedPairIterator<T> this) {
-    next2 = itor2.hasNext() ? nonNullElement(itor2.next()) : null;
-  }
-
-  /**
-   * Returns {@code element}, which an input iterator yielded.
-   *
-   * @param <T> the type of {@code element}
-   * @param element an element that an input iterator yielded
-   * @return {@code element}
-   * @throws NullPointerException if {@code element} is null
-   */
-  private static <T extends Object> T nonNullElement(T element) {
-    // The type system forbids a null element, but an unchecked client can supply one.
-    if (element == null) {
-      throw new NullPointerException("OrderedPairIterator: an input iterator yielded null");
+    if (itor2.hasNext()) {
+      next2 = itor2.next();
+      // The type system forbids a null element, but an unchecked client can supply one.
+      itor2YieldedNull = (next2 == null);
+    } else {
+      next2 = null;
     }
-    return element;
   }
 
   // Have the caller do this directly, probably.
@@ -139,7 +146,7 @@ public class OrderedPairIterator<T extends Object>
   // }
   @Override
   public boolean hasNext(@GuardSatisfied OrderedPairIterator<T> this) {
-    return ((next1 != null) || (next2 != null));
+    return (next1 != null) || (next2 != null) || itor1YieldedNull || itor2YieldedNull;
   }
 
   /**
@@ -184,6 +191,9 @@ public class OrderedPairIterator<T extends Object>
   @Override
   @SuppressWarnings("allcheckers:purity.unknown.sideeffectsonly") // Comparator.compare unannotated
   public IPair<@Nullable T, @Nullable T> next(@GuardSatisfied OrderedPairIterator<T> this) {
+    if (itor1YieldedNull || itor2YieldedNull) {
+      throw new NullPointerException("OrderedPairIterator: an input iterator yielded null");
+    }
     if (next1 == null) {
       if (next2 == null) {
         throw new NoSuchElementException();
