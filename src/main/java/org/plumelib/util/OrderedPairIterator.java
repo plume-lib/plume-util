@@ -189,7 +189,10 @@ public class OrderedPairIterator<T extends Object>
   }
 
   @Override
-  @SuppressWarnings("allcheckers:purity.unknown.sideeffectsonly") // Comparator.compare unannotated
+  @SuppressWarnings({
+    "allcheckers:purity.unknown.sideeffectsonly", // Comparator.compare unannotated
+    "PMD.AvoidThrowingNullPointerException", // an input iterator yielded null
+  })
   public IPair<@Nullable T, @Nullable T> next(@GuardSatisfied OrderedPairIterator<T> this) {
     if (itor1YieldedNull || itor2YieldedNull) {
       throw new NullPointerException("OrderedPairIterator: an input iterator yielded null");
