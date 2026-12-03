@@ -194,8 +194,11 @@ public class OrderedPairIterator<T extends Object>
     "PMD.AvoidThrowingNullPointerException", // an input iterator yielded null
   })
   public IPair<@Nullable T, @Nullable T> next(@GuardSatisfied OrderedPairIterator<T> this) {
-    if (itor1YieldedNull || itor2YieldedNull) {
-      throw new NullPointerException("OrderedPairIterator: an input iterator yielded null");
+    if (itor1YieldedNull) {
+      throw new NullPointerException("OrderedPairIterator: the first input iterator yielded null");
+    }
+    if (itor2YieldedNull) {
+      throw new NullPointerException("OrderedPairIterator: the second input iterator yielded null");
     }
     if (next1 == null) {
       if (next2 == null) {

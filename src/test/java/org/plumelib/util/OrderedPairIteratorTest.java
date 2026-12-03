@@ -233,7 +233,9 @@ final class OrderedPairIteratorTest {
             Arrays.asList(1, 2, 3).iterator());
     assertEquals(IPair.of(1, 1), opi.next());
     assertTrue(opi.hasNext());
-    assertThrows(NullPointerException.class, opi::next);
+    assertEquals(
+        "OrderedPairIterator: the first input iterator yielded null",
+        assertThrows(NullPointerException.class, opi::next).getMessage());
     // The iterator neither skips the null element nor returns a pair again.
     assertTrue(opi.hasNext());
     assertThrows(NullPointerException.class, opi::next);
@@ -246,7 +248,9 @@ final class OrderedPairIteratorTest {
         new OrderedPairIterator<>(
             Arrays.asList(1).iterator(), Arrays.<@Nullable Integer>asList(null, 1).iterator());
     assertTrue(opi.hasNext());
-    assertThrows(NullPointerException.class, opi::next);
+    assertEquals(
+        "OrderedPairIterator: the second input iterator yielded null",
+        assertThrows(NullPointerException.class, opi::next).getMessage());
   }
 
   /**
