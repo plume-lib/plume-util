@@ -17,6 +17,10 @@ import org.checkerframework.dataflow.qual.SideEffectsOnly;
  * inputs, according to the sort order or the given comparator. If an element has no equal element
  * in the other iterator, then the element is paired with null.
  *
+ * <p>Neither input iterator is permitted to yield null, because a pair uses null to mean that an
+ * element has no equal element in the other iterator. If an input iterator yields null, then the
+ * constructor or {@link #next} throws a {@link NullPointerException}.
+ *
  * <p>For example, suppose that the inputs are
  *
  * <pre>
@@ -40,7 +44,7 @@ import org.checkerframework.dataflow.qual.SideEffectsOnly;
  */
 // T need not extend Comparable<T>, because a comparator can be passed in.
 // TODO: Make this use IPair instead?
-public class OrderedPairIterator<T extends @Nullable Object>
+public class OrderedPairIterator<T extends Object>
     implements Iterator<IPair<@Nullable T, @Nullable T>> {
 
   /** The iterator for first elements of pairs. */
@@ -49,10 +53,10 @@ public class OrderedPairIterator<T extends @Nullable Object>
   /** The iterator for second elements of pairs. */
   private Iterator<T> itor2;
 
-  /** The next element to be read by itor1. */
+  /** The next element to be read by itor1, or null if itor1 has no more elements. */
   private @Nullable T next1;
 
-  /** The next element to be read by itor2. */
+  /** The next element to be read by itor2, or null if itor2 has no more elements. */
   private @Nullable T next2;
 
   /**
@@ -91,18 +95,42 @@ public class OrderedPairIterator<T extends @Nullable Object>
     this.comparator = comparator;
   }
 
-  /** Set the next1 variable. */
+  /**
+   * Set the next1 variable to the next element of itor1, or to null if itor1 has no more elements.
+   *
+   * @throws NullPointerException if itor1 yields null
+   */
   @RequiresNonNull("itor1")
   @SideEffectsOnly("this")
   private void setnext1(@GuardSatisfied @UnknownInitialization OrderedPairIterator<T> this) {
-    next1 = itor1.hasNext() ? itor1.next() : null;
+    next1 = itor1.hasNext() ? nonNullElement(itor1.next()) : null;
   }
 
-  /** Set the next2 variable. */
+  /**
+   * Set the next2 variable to the next element of itor2, or to null if itor2 has no more elements.
+   *
+   * @throws NullPointerException if itor2 yields null
+   */
   @RequiresNonNull("itor2")
   @SideEffectsOnly("this")
   private void setnext2(@GuardSatisfied @UnknownInitialization OrderedPairIterator<T> this) {
-    next2 = itor2.hasNext() ? itor2.next() : null;
+    next2 = itor2.hasNext() ? nonNullElement(itor2.next()) : null;
+  }
+
+  /**
+   * Returns {@code element}, which an input iterator yielded.
+   *
+   * @param <T> the type of {@code element}
+   * @param element an element that an input iterator yielded
+   * @return {@code element}
+   * @throws NullPointerException if {@code element} is null
+   */
+  private static <T extends Object> T nonNullElement(T element) {
+    // The type system forbids a null element, but an unchecked client can supply one.
+    if (element == null) {
+      throw new NullPointerException("OrderedPairIterator: an input iterator yielded null");
+    }
+    return element;
   }
 
   // Have the caller do this directly, probably.

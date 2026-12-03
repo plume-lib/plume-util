@@ -223,6 +223,16 @@ final class OrderedPairIteratorTest {
     assertFalse(opi.hasNext());
   }
 
+  @Test
+  @SuppressWarnings("nullness:argument") // tests a null element, which the type system forbids
+  void testNullElement() {
+    OrderedPairIterator<Integer> opi =
+        new OrderedPairIterator<>(
+            Arrays.<@Nullable Integer>asList(1, null, 3).iterator(),
+            Arrays.asList(1, 2, 3).iterator());
+    assertThrows(NullPointerException.class, opi::next);
+  }
+
   /**
    * Throws an assertion unless the paired iterator contains the same values as the argument array.
    * Requires that size of opi = ints.length.
