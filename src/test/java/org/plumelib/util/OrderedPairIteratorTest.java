@@ -1,6 +1,7 @@
 package org.plumelib.util;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -185,6 +186,41 @@ final class OrderedPairIteratorTest {
         new OrderedPairIterator<>(
             Arrays.asList(1).iterator(), Arrays.asList(1).iterator(), buggyComparator);
     assertSame(npe, assertThrows(NullPointerException.class, opi::next));
+  }
+
+  /** An element whose {@code compareTo} method always throws the same NullPointerException. */
+  private static final class BuggyComparable implements Comparable<BuggyComparable> {
+
+    /** The exception that {@link #compareTo} throws. */
+    static final NullPointerException NPE = new NullPointerException("from compareTo");
+
+    /** Creates a BuggyComparable. */
+    BuggyComparable() {}
+
+    @Override
+    public int compareTo(BuggyComparable other) {
+      throw NPE;
+    }
+  }
+
+  @Test
+  void testCompareToNullPointerException() {
+    OrderedPairIterator<BuggyComparable> opi =
+        new OrderedPairIterator<>(
+            Arrays.asList(new BuggyComparable()).iterator(),
+            Arrays.asList(new BuggyComparable()).iterator());
+    assertSame(BuggyComparable.NPE, assertThrows(NullPointerException.class, opi::next));
+  }
+
+  @Test
+  void testSupertypeComparator() {
+    Comparator<CharSequence> byLength = Comparator.comparingInt(CharSequence::length);
+    OrderedPairIterator<String> opi =
+        new OrderedPairIterator<>(
+            Arrays.asList("a", "bb").iterator(), Arrays.asList("cc").iterator(), byLength);
+    assertEquals(IPair.of("a", null), opi.next());
+    assertEquals(IPair.of("bb", "cc"), opi.next());
+    assertFalse(opi.hasNext());
   }
 
   /**

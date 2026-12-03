@@ -86,7 +86,7 @@ public class OrderedPairIterator<T extends @Nullable Object>
    * @param comparator determines whether two elements are equal and should be paired together
    */
   public @Unshrinkable OrderedPairIterator(
-      Iterator<T> itor1, Iterator<T> itor2, Comparator<T> comparator) {
+      Iterator<T> itor1, Iterator<T> itor2, Comparator<? super T> comparator) {
     this(itor1, itor2);
     this.comparator = comparator;
   }
