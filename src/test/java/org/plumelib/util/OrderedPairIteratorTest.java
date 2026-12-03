@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
+import org.checkerframework.checker.lock.qual.GuardSatisfied;
 import org.checkerframework.checker.nullness.qual.Nullable;
 import org.checkerframework.common.value.qual.ArrayLen;
 import org.junit.jupiter.api.Test;
@@ -179,7 +180,7 @@ final class OrderedPairIteratorTest {
   void testComparatorNullPointerException() {
     NullPointerException npe = new NullPointerException("from the comparator");
     Comparator<Integer> buggyComparator =
-        (i1, i2) -> {
+        (unused1, unused2) -> {
           throw npe;
         };
     OrderedPairIterator<Integer> opi =
@@ -198,7 +199,7 @@ final class OrderedPairIteratorTest {
     BuggyComparable() {}
 
     @Override
-    public int compareTo(BuggyComparable other) {
+    public int compareTo(@GuardSatisfied BuggyComparable this, BuggyComparable other) {
       throw NPE;
     }
   }
@@ -214,7 +215,7 @@ final class OrderedPairIteratorTest {
 
   @Test
   void testSupertypeComparator() {
-    Comparator<CharSequence> byLength = Comparator.comparingInt(CharSequence::length);
+    Comparator<CharSequence> byLength = (cs1, cs2) -> Integer.compare(cs1.length(), cs2.length());
     OrderedPairIterator<String> opi =
         new OrderedPairIterator<>(
             Arrays.asList("a", "bb").iterator(), Arrays.asList("cc").iterator(), byLength);
