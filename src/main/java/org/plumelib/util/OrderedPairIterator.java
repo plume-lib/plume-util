@@ -18,9 +18,13 @@ import org.checkerframework.dataflow.qual.SideEffectsOnly;
  * in the other iterator, then the element is paired with null.
  *
  * <p>Neither input iterator is permitted to yield null, because a pair uses null to mean that an
- * element has no equal element in the other iterator. If an input iterator yields null, then {@link
- * #next} returns the pairs that precede the null element, and thereafter {@link #hasNext} returns
- * true and {@link #next} throws a {@link NullPointerException}.
+ * element has no equal element in the other iterator. If an input iterator yields null, then after
+ * {@link #next} returns the pair that contains the element that precedes the null element in that
+ * iterator (or immediately, if the null element is that iterator's first element), {@link #hasNext}
+ * returns true and each call to {@link #next} throws a {@link NullPointerException}. The
+ * OrderedPairIterator never returns the remaining elements of either input iterator. For example,
+ * if the inputs are [3, null] and [1, 5], then {@link #next} returns (null,1) and (3,null) and then
+ * throws; it never returns 5.
  *
  * <p>For example, suppose that the inputs are
  *
