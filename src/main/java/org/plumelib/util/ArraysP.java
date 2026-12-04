@@ -2944,8 +2944,8 @@ public final class ArraysP {
    *     is between 0 (inclusive) and arange (exclusive)
    * @param arange length of the argument's range and the result's domain
    * @return function from [0..arange) to [0..a.length) that is the inverse of a
-   * @throws IllegalArgumentException if a value of a is outside of arange
-   * @throws UnsupportedOperationException when the function is not invertible
+   * @throws IllegalArgumentException if a value of a is outside of arange, or if the function is
+   *     not invertible
    */
   @SuppressWarnings({
     "allcheckers:purity",
@@ -2963,7 +2963,7 @@ public final class ArraysP {
       // ai is either -1 or a valid index
       if (ai >= 0) {
         if (result[ai] != -1) {
-          throw new UnsupportedOperationException(
+          throw new IllegalArgumentException(
               String.format("Not invertible; a[%d]=%d and a[%d]=%d", result[ai], ai, i, ai));
         }
         result[ai] = i;

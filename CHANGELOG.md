@@ -44,6 +44,9 @@
 - `MapsP.mapToStringAndClassMultiLine()` prints each key and value shallowly:
   it prints a key or value that is a list, a map, or an array of objects using
   its own `toString()`, rather than showing each element and its class.
+- `ArraysP.fnInverse()` and `ArraysP.fnInversePermutation()` throw
+  `IllegalArgumentException`, not `UnsupportedOperationException`, when the
+  function is not invertible.
 
 ## 2.0.0 (2026-08-05)
 
