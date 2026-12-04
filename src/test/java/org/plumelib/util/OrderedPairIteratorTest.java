@@ -262,6 +262,18 @@ final class OrderedPairIteratorTest {
         assertThrows(NullPointerException.class, opi::next).getMessage());
   }
 
+  @Test
+  @SuppressWarnings("nullness:type.arguments.not.inferred") // tests a forbidden null element
+  void testNullElementInBothInputs() {
+    OrderedPairIterator<Integer> opi =
+        new OrderedPairIterator<>(
+            Arrays.<@Nullable Integer>asList((Integer) null).iterator(),
+            Arrays.<@Nullable Integer>asList((Integer) null).iterator());
+    assertEquals(
+        "OrderedPairIterator: both input iterators yielded null",
+        assertThrows(NullPointerException.class, opi::next).getMessage());
+  }
+
   /**
    * Throws an assertion unless the paired iterator contains the same values as the argument array.
    * Requires that size of opi = ints.length.

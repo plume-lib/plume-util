@@ -168,16 +168,21 @@ public class OrderedPairIterator<T extends Object>
    * Returns true if this has more elements.
    *
    * @return true if this has more elements
-   * @throws NullPointerException if an input iterator yielded null
+   * @throws NullPointerException if an input iterator yielded null; the exception's message names
+   *     each input iterator that yielded null
    */
   @Override
   @SuppressWarnings("PMD.AvoidThrowingNullPointerException") // an input iterator yielded null
   public boolean hasNext(@GuardSatisfied OrderedPairIterator<T> this) {
-    if (itor1YieldedNull) {
-      throw new NullPointerException("OrderedPairIterator: the first input iterator yielded null");
-    }
-    if (itor2YieldedNull) {
-      throw new NullPointerException("OrderedPairIterator: the second input iterator yielded null");
+    // Returning true would violate the Iterator contract, because next() would throw rather than
+    // return an element.  Returning false would silently drop the remaining elements of both input
+    // iterators.
+    if (itor1YieldedNull || itor2YieldedNull) {
+      String which =
+          (itor1YieldedNull && itor2YieldedNull)
+              ? "both input iterators"
+              : itor1YieldedNull ? "the first input iterator" : "the second input iterator";
+      throw new NullPointerException("OrderedPairIterator: " + which + " yielded null");
     }
     return (next1 != null) || (next2 != null);
   }
