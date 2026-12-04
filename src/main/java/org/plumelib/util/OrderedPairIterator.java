@@ -47,7 +47,8 @@ import org.checkerframework.dataflow.qual.SideEffectsOnly;
  * @param <T> the element type of each component iterator; this OrderedPairIterator has elements of
  *     type {@code IPair<T,T>}
  */
-// T need not extend Comparable<? super T>, because a comparator can be passed in.
+// T need not extend Comparable<? super T>, because a client can pass a comparator to the
+// constructor.
 // TODO: Make this use IPair instead?
 public class OrderedPairIterator<T extends Object>
     implements Iterator<IPair<@Nullable T, @Nullable T>> {
@@ -59,14 +60,14 @@ public class OrderedPairIterator<T extends Object>
   private Iterator<T> itor2;
 
   /**
-   * The next element to be read by itor1, or null if itor1 has no more elements or itor1 yielded
-   * null (see {@link #itor1YieldedNull}).
+   * The element that itor1 most recently yielded and that {@link #next} has not yet returned, or
+   * null if itor1 has no more elements or itor1 yielded null (see {@link #itor1YieldedNull}).
    */
   private @Nullable T next1;
 
   /**
-   * The next element to be read by itor2, or null if itor2 has no more elements or itor2 yielded
-   * null (see {@link #itor2YieldedNull}).
+   * The element that itor2 most recently yielded and that {@link #next} has not yet returned, or
+   * null if itor2 has no more elements or itor2 yielded null (see {@link #itor2YieldedNull}).
    */
   private @Nullable T next2;
 
@@ -104,8 +105,8 @@ public class OrderedPairIterator<T extends Object>
    * @param itor1 iterator for first elements of pairs
    * @param itor2 iterator for second elements of pairs
    */
-  // This constructor cannot require at compile time that T implements Comparable, because a
-  // constructor cannot further bound the class's type parameter T.
+  // This constructor cannot require at compile time that T implements Comparable<? super T>,
+  // because a constructor cannot further bound the class's type parameter T.
   public @Unshrinkable OrderedPairIterator(Iterator<T> itor1, Iterator<T> itor2) {
     this.itor1 = itor1;
     this.itor2 = itor2;
@@ -130,7 +131,8 @@ public class OrderedPairIterator<T extends Object>
 
   /**
    * Set the next1 variable to the next element of itor1, or to null if itor1 has no more elements.
-   * If itor1 yields null, set next1 to null and itor1YieldedNull to true.
+   * If itor1 yields an element, set itor1YieldedNull to true if the element is null and to false
+   * otherwise.
    */
   @RequiresNonNull("itor1")
   @SideEffectsOnly("this")
@@ -146,7 +148,8 @@ public class OrderedPairIterator<T extends Object>
 
   /**
    * Set the next2 variable to the next element of itor2, or to null if itor2 has no more elements.
-   * If itor2 yields null, set next2 to null and itor2YieldedNull to true.
+   * If itor2 yields an element, set itor2YieldedNull to true if the element is null and to false
+   * otherwise.
    */
   @RequiresNonNull("itor2")
   @SideEffectsOnly("this")
@@ -232,6 +235,8 @@ public class OrderedPairIterator<T extends Object>
    * @return the next pair
    * @throws NoSuchElementException if this has no more elements
    * @throws NullPointerException if an input iterator yielded null
+   * @throws ClassCastException if no comparator was supplied and an element of itor1 is not a
+   *     {@link Comparable} whose {@code compareTo} method accepts the elements of itor2
    */
   @Override
   @SuppressWarnings("allcheckers:purity.unknown.sideeffectsonly") // Comparator.compare unannotated
@@ -247,8 +252,8 @@ public class OrderedPairIterator<T extends Object>
       return return1();
     }
     int comparison;
-    // Either each element of itor1 is a Comparable that accepts the elements of itor2, or else a
-    // comparator was passed in.
+    // Either each element of itor1 is a Comparable that accepts the elements of itor2, or else the
+    // client passed a comparator to the constructor.
     if (comparator == null) {
       @SuppressWarnings("unchecked")
       Comparable<@NonNull T> cble1 = (Comparable<@NonNull T>) next1;
