@@ -17,6 +17,15 @@ import org.checkerframework.dataflow.qual.SideEffectsOnly;
  * inputs, according to the sort order or the given comparator. If an element has no equal element
  * in the other iterator, then the element is paired with null.
  *
+ * <p>Neither input iterator is permitted to yield null, because a pair uses null to mean that an
+ * element has no equal element in the other iterator. If an input iterator yields null, then after
+ * {@link #next} returns the pair that contains the element that precedes the null element in that
+ * iterator (or immediately, if the null element is that iterator's first element), each call to
+ * {@link #hasNext} or {@link #next} throws a {@link NullPointerException}. The OrderedPairIterator
+ * never returns the remaining elements of either input iterator. For example, if the inputs are [3,
+ * null] and [1, 5], then {@link #next} returns (null,1) and (3,null), and then {@link #hasNext} and
+ * {@link #next} throw; the OrderedPairIterator never returns 5.
+ *
  * <p>For example, suppose that the inputs are
  *
  * <pre>
@@ -40,7 +49,7 @@ import org.checkerframework.dataflow.qual.SideEffectsOnly;
  */
 // T need not extend Comparable<T>, because a comparator can be passed in.
 // TODO: Make this use IPair instead?
-public class OrderedPairIterator<T extends @Nullable Object>
+public class OrderedPairIterator<T extends Object>
     implements Iterator<IPair<@Nullable T, @Nullable T>> {
 
   /** The iterator for first elements of pairs. */
@@ -49,11 +58,23 @@ public class OrderedPairIterator<T extends @Nullable Object>
   /** The iterator for second elements of pairs. */
   private Iterator<T> itor2;
 
-  /** The next element to be read by itor1. */
+  /** The next element to be read by itor1, or null if itor1 has no more elements. */
   private @Nullable T next1;
 
-  /** The next element to be read by itor2. */
+  /** The next element to be read by itor2, or null if itor2 has no more elements. */
   private @Nullable T next2;
+
+  /**
+   * True if itor1 has yielded null. Then next1 is null, and {@link #hasNext} and {@link #next}
+   * throw a {@link NullPointerException}.
+   */
+  private boolean itor1YieldedNull;
+
+  /**
+   * True if itor2 has yielded null. Then next2 is null, and {@link #hasNext} and {@link #next}
+   * throw a {@link NullPointerException}.
+   */
+  private boolean itor2YieldedNull;
 
   /**
    * The comparator to be used to compare elements from the two iterators, to determine whether they
@@ -96,27 +117,62 @@ public class OrderedPairIterator<T extends @Nullable Object>
     this.comparator = comparator;
   }
 
-  /** Set the next1 variable. */
+  /**
+   * Set the next1 variable to the next element of itor1, or to null if itor1 has no more elements.
+   * Set itor1YieldedNull to true if itor1 yields null.
+   */
   @RequiresNonNull("itor1")
   @SideEffectsOnly("this")
   private void setnext1(@GuardSatisfied @UnknownInitialization OrderedPairIterator<T> this) {
-    next1 = itor1.hasNext() ? itor1.next() : null;
+    if (itor1.hasNext()) {
+      next1 = itor1.next();
+      // The type system forbids a null element, but an unchecked client can supply one.
+      itor1YieldedNull = (next1 == null);
+    } else {
+      next1 = null;
+    }
   }
 
-  /** Set the next2 variable. */
+  /**
+   * Set the next2 variable to the next element of itor2, or to null if itor2 has no more elements.
+   * Set itor2YieldedNull to true if itor2 yields null.
+   */
   @RequiresNonNull("itor2")
   @SideEffectsOnly("this")
   private void setnext2(@GuardSatisfied @UnknownInitialization OrderedPairIterator<T> this) {
-    next2 = itor2.hasNext() ? itor2.next() : null;
+    if (itor2.hasNext()) {
+      next2 = itor2.next();
+      // The type system forbids a null element, but an unchecked client can supply one.
+      itor2YieldedNull = (next2 == null);
+    } else {
+      next2 = null;
+    }
   }
 
   // Have the caller do this directly, probably.
   // public OrderedPairIterator(Set s1, Set s2) {
   //   this((new TreeSet(s1)).iterator(), (new TreeSet(s2)).iterator());
   // }
+  /**
+   * {@inheritDoc}
+   *
+   * @throws NullPointerException if an input iterator has yielded null; the exception's message
+   *     names each input iterator that has yielded null
+   */
   @Override
+  @SuppressWarnings("PMD.AvoidThrowingNullPointerException") // an input iterator yielded null
   public boolean hasNext(@GuardSatisfied OrderedPairIterator<T> this) {
-    return ((next1 != null) || (next2 != null));
+    // Returning true would violate the Iterator contract, because next() would throw rather than
+    // return an element.  Returning false would silently drop the remaining elements of both input
+    // iterators.
+    if (itor1YieldedNull || itor2YieldedNull) {
+      String which =
+          (itor1YieldedNull && itor2YieldedNull)
+              ? "both input iterators"
+              : itor1YieldedNull ? "the first input iterator" : "the second input iterator";
+      throw new NullPointerException("OrderedPairIterator: " + which + " yielded null");
+    }
+    return (next1 != null) || (next2 != null);
   }
 
   /**
@@ -158,36 +214,39 @@ public class OrderedPairIterator<T extends @Nullable Object>
     return result;
   }
 
+  /**
+   * {@inheritDoc}
+   *
+   * @throws NullPointerException if an input iterator has yielded null
+   */
   @Override
   @SuppressWarnings("allcheckers:purity.unknown.sideeffectsonly") // Comparator.compare unannotated
   public IPair<@Nullable T, @Nullable T> next(@GuardSatisfied OrderedPairIterator<T> this) {
+    // hasNext() throws a NullPointerException if an input iterator has yielded null.
+    if (!hasNext()) {
+      throw new NoSuchElementException();
+    }
     if (next1 == null) {
-      if (next2 == null) {
-        throw new NoSuchElementException();
-      } else {
-        return return2();
-      }
+      return return2();
+    }
+    if (next2 == null) {
+      return return1();
+    }
+    int comparison;
+    // Either T extends Comparable<T>, or else a comparator was passed in.
+    if (comparator == null) {
+      @SuppressWarnings("unchecked")
+      Comparable<@NonNull T> cble1 = (Comparable<@NonNull T>) next1;
+      comparison = cble1.compareTo(next2);
     } else {
-      if (next2 == null) {
-        return return1();
-      } else {
-        int comparison;
-        // Either T extends Comparable<T>, or else a comparator was passed in.
-        if (comparator == null) {
-          @SuppressWarnings("unchecked")
-          Comparable<@NonNull T> cble1 = (Comparable<@NonNull T>) next1;
-          comparison = cble1.compareTo(next2);
-        } else {
-          comparison = comparator.compare(next1, next2);
-        }
-        if (comparison < 0) {
-          return return1();
-        } else if (comparison > 0) {
-          return return2();
-        } else {
-          return returnboth();
-        }
-      }
+      comparison = comparator.compare(next1, next2);
+    }
+    if (comparison < 0) {
+      return return1();
+    } else if (comparison > 0) {
+      return return2();
+    } else {
+      return returnboth();
     }
   }
 

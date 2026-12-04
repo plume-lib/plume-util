@@ -229,6 +229,51 @@ final class OrderedPairIteratorTest {
     assertFalse(opi.hasNext());
   }
 
+  @Test
+  @SuppressWarnings("nullness:type.arguments.not.inferred") // tests a forbidden null element
+  void testNullElement() {
+    OrderedPairIterator<Integer> opi =
+        new OrderedPairIterator<>(
+            Arrays.<@Nullable Integer>asList(1, null, 3).iterator(),
+            Arrays.asList(1, 2, 3).iterator());
+    assertEquals(IPair.of(1, 1), opi.next());
+    assertEquals(
+        "OrderedPairIterator: the first input iterator yielded null",
+        assertThrows(NullPointerException.class, opi::hasNext).getMessage());
+    assertEquals(
+        "OrderedPairIterator: the first input iterator yielded null",
+        assertThrows(NullPointerException.class, opi::next).getMessage());
+    // The iterator neither skips the null element nor returns a pair again.
+    assertThrows(NullPointerException.class, opi::hasNext);
+    assertThrows(NullPointerException.class, opi::next);
+  }
+
+  @Test
+  @SuppressWarnings("nullness:type.arguments.not.inferred") // tests a forbidden null element
+  void testNullFirstElement() {
+    OrderedPairIterator<Integer> opi =
+        new OrderedPairIterator<>(
+            Arrays.asList(1).iterator(), Arrays.<@Nullable Integer>asList(null, 1).iterator());
+    assertEquals(
+        "OrderedPairIterator: the second input iterator yielded null",
+        assertThrows(NullPointerException.class, opi::hasNext).getMessage());
+    assertEquals(
+        "OrderedPairIterator: the second input iterator yielded null",
+        assertThrows(NullPointerException.class, opi::next).getMessage());
+  }
+
+  @Test
+  @SuppressWarnings("nullness:type.arguments.not.inferred") // tests a forbidden null element
+  void testNullElementInBothInputs() {
+    OrderedPairIterator<Integer> opi =
+        new OrderedPairIterator<>(
+            Arrays.<@Nullable Integer>asList((Integer) null).iterator(),
+            Arrays.<@Nullable Integer>asList((Integer) null).iterator());
+    assertEquals(
+        "OrderedPairIterator: both input iterators yielded null",
+        assertThrows(NullPointerException.class, opi::next).getMessage());
+  }
+
   /**
    * Throws an assertion unless the paired iterator contains the same values as the argument array.
    * Requires that size of opi = ints.length.

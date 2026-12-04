@@ -23,6 +23,13 @@
   Therefore, when assertions are enabled, `assert Intern.isInterned(x)` now
   fails if `x` was not returned by `Intern.intern()` (or by a method such as
   `Intern.internedInteger()`), even if no equal value has been interned.
+- `OrderedPairIterator` forbids null elements in its input iterators.
+  Its type parameter is now `T extends Object` rather than
+  `T extends @Nullable Object`.
+  Formerly, a null element silently ended that input iterator, and the
+  `OrderedPairIterator` dropped the input iterator's remaining elements.
+  Now, after an input iterator yields null, `hasNext()` and `next()` throw
+  `NullPointerException`.
 - New method `FilesP.replaceFile()` moves a file over another, atomically if
   possible, keeping the replaced file's owner, group, and POSIX permissions
   where possible.
