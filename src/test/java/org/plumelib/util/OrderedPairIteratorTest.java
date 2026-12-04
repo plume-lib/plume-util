@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import org.checkerframework.checker.nullness.qual.Nullable;
 import org.checkerframework.common.value.qual.ArrayLen;
 import org.junit.jupiter.api.Test;
@@ -168,6 +169,16 @@ final class OrderedPairIteratorTest {
           {28, NULL},
           {30, 30},
         });
+  }
+
+  @Test
+  void testOf() {
+    final int NULL = -2222;
+
+    compareOrderedPairIterator(
+        OrderedPairIterator.of(
+            Arrays.asList(1, 2, 3, 5).iterator(), Arrays.asList(1, 3, 5, 7, 9).iterator()),
+        new int[][] {{1, 1}, {2, NULL}, {3, 3}, {5, 5}, {NULL, 7}, {NULL, 9}});
   }
 
   /**
