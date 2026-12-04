@@ -171,24 +171,15 @@ public class OrderedPairIterator<T extends Object>
    * @throws NullPointerException if an input iterator yielded null
    */
   @Override
-  public boolean hasNext(@GuardSatisfied OrderedPairIterator<T> this) {
-    throwIfYieldedNull();
-    return (next1 != null) || (next2 != null);
-  }
-
-  /**
-   * Throws a {@link NullPointerException} if an input iterator yielded null.
-   *
-   * @throws NullPointerException if an input iterator yielded null
-   */
   @SuppressWarnings("PMD.AvoidThrowingNullPointerException") // an input iterator yielded null
-  private void throwIfYieldedNull(@GuardSatisfied OrderedPairIterator<T> this) {
+  public boolean hasNext(@GuardSatisfied OrderedPairIterator<T> this) {
     if (itor1YieldedNull) {
       throw new NullPointerException("OrderedPairIterator: the first input iterator yielded null");
     }
     if (itor2YieldedNull) {
       throw new NullPointerException("OrderedPairIterator: the second input iterator yielded null");
     }
+    return (next1 != null) || (next2 != null);
   }
 
   /**
@@ -240,35 +231,32 @@ public class OrderedPairIterator<T extends Object>
   @Override
   @SuppressWarnings("allcheckers:purity.unknown.sideeffectsonly") // Comparator.compare unannotated
   public IPair<@Nullable T, @Nullable T> next(@GuardSatisfied OrderedPairIterator<T> this) {
-    throwIfYieldedNull();
+    // hasNext() throws NullPointerException if an input iterator yielded null.
+    if (!hasNext()) {
+      throw new NoSuchElementException();
+    }
     if (next1 == null) {
-      if (next2 == null) {
-        throw new NoSuchElementException();
-      } else {
-        return return2();
-      }
+      return return2();
+    }
+    if (next2 == null) {
+      return return1();
+    }
+    int comparison;
+    // Either each element of itor1 is a Comparable that accepts the elements of itor2, or else a
+    // comparator was passed in.
+    if (comparator == null) {
+      @SuppressWarnings("unchecked")
+      Comparable<@NonNull T> cble1 = (Comparable<@NonNull T>) next1;
+      comparison = cble1.compareTo(next2);
     } else {
-      if (next2 == null) {
-        return return1();
-      } else {
-        int comparison;
-        // Either each element of itor1 is a Comparable that accepts the elements of itor2, or else
-        // a comparator was passed in.
-        if (comparator == null) {
-          @SuppressWarnings("unchecked")
-          Comparable<@NonNull T> cble1 = (Comparable<@NonNull T>) next1;
-          comparison = cble1.compareTo(next2);
-        } else {
-          comparison = comparator.compare(next1, next2);
-        }
-        if (comparison < 0) {
-          return return1();
-        } else if (comparison > 0) {
-          return return2();
-        } else {
-          return returnboth();
-        }
-      }
+      comparison = comparator.compare(next1, next2);
+    }
+    if (comparison < 0) {
+      return return1();
+    } else if (comparison > 0) {
+      return return2();
+    } else {
+      return returnboth();
     }
   }
 
