@@ -20,11 +20,11 @@ import org.checkerframework.dataflow.qual.SideEffectsOnly;
  * <p>Neither input iterator is permitted to yield null, because a pair uses null to mean that an
  * element has no equal element in the other iterator. If an input iterator yields null, then after
  * {@link #next} returns the pair that contains the element that precedes the null element in that
- * iterator (or immediately, if the null element is that iterator's first element), {@link #hasNext}
- * returns true and each call to {@link #next} throws a {@link NullPointerException}. The
- * OrderedPairIterator never returns the remaining elements of either input iterator. For example,
- * if the inputs are [3, null] and [1, 5], then {@link #next} returns (null,1) and (3,null) and then
- * throws; it never returns 5.
+ * iterator (or immediately, if the null element is that iterator's first element), each call to
+ * {@link #hasNext} or {@link #next} throws a {@link NullPointerException}. The OrderedPairIterator
+ * never returns the remaining elements of either input iterator. For example, if the inputs are [3,
+ * null] and [1, 5], then {@link #next} returns (null,1) and (3,null), and then {@link #hasNext} and
+ * {@link #next} throw; the OrderedPairIterator never returns 5.
  *
  * <p>For example, suppose that the inputs are
  *
@@ -65,14 +65,14 @@ public class OrderedPairIterator<T extends Object>
   private @Nullable T next2;
 
   /**
-   * True if itor1 has yielded null. Then next1 is null, and {@link #next} throws a {@link
-   * NullPointerException}, because it cannot order null with respect to other elements.
+   * True if itor1 has yielded null. Then next1 is null, and {@link #hasNext} and {@link #next}
+   * throw a {@link NullPointerException}.
    */
   private boolean itor1YieldedNull;
 
   /**
-   * True if itor2 has yielded null. Then next2 is null, and {@link #next} throws a {@link
-   * NullPointerException}, because it cannot order null with respect to other elements.
+   * True if itor2 has yielded null. Then next2 is null, and {@link #hasNext} and {@link #next}
+   * throw a {@link NullPointerException}.
    */
   private boolean itor2YieldedNull;
 
@@ -153,9 +153,35 @@ public class OrderedPairIterator<T extends Object>
   // public OrderedPairIterator(Set s1, Set s2) {
   //   this((new TreeSet(s1)).iterator(), (new TreeSet(s2)).iterator());
   // }
+  /**
+   * Throws a {@link NullPointerException} if an input iterator has yielded null. The exception's
+   * message names each input iterator that has yielded null.
+   *
+   * @throws NullPointerException if an input iterator has yielded null
+   */
+  @SuppressWarnings("PMD.AvoidThrowingNullPointerException") // an input iterator yielded null
+  private void throwIfInputYieldedNull(@GuardSatisfied OrderedPairIterator<T> this) {
+    if (itor1YieldedNull || itor2YieldedNull) {
+      String which =
+          (itor1YieldedNull && itor2YieldedNull)
+              ? "both input iterators"
+              : itor1YieldedNull ? "the first input iterator" : "the second input iterator";
+      throw new NullPointerException("OrderedPairIterator: " + which + " yielded null");
+    }
+  }
+
+  /**
+   * {@inheritDoc}
+   *
+   * @throws NullPointerException if an input iterator has yielded null
+   */
   @Override
   public boolean hasNext(@GuardSatisfied OrderedPairIterator<T> this) {
-    return (next1 != null) || (next2 != null) || itor1YieldedNull || itor2YieldedNull;
+    // Returning true would violate the Iterator contract, because next() would throw rather than
+    // return an element.  Returning false would silently drop the remaining elements of both input
+    // iterators.
+    throwIfInputYieldedNull();
+    return (next1 != null) || (next2 != null);
   }
 
   /**
@@ -197,18 +223,15 @@ public class OrderedPairIterator<T extends Object>
     return result;
   }
 
+  /**
+   * {@inheritDoc}
+   *
+   * @throws NullPointerException if an input iterator has yielded null
+   */
   @Override
-  @SuppressWarnings({
-    "allcheckers:purity.unknown.sideeffectsonly", // Comparator.compare unannotated
-    "PMD.AvoidThrowingNullPointerException", // an input iterator yielded null
-  })
+  @SuppressWarnings("allcheckers:purity.unknown.sideeffectsonly") // Comparator.compare unannotated
   public IPair<@Nullable T, @Nullable T> next(@GuardSatisfied OrderedPairIterator<T> this) {
-    if (itor1YieldedNull) {
-      throw new NullPointerException("OrderedPairIterator: the first input iterator yielded null");
-    }
-    if (itor2YieldedNull) {
-      throw new NullPointerException("OrderedPairIterator: the second input iterator yielded null");
-    }
+    throwIfInputYieldedNull();
     if (next1 == null) {
       if (next2 == null) {
         throw new NoSuchElementException();
