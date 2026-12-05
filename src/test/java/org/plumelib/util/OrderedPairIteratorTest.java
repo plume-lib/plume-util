@@ -247,12 +247,14 @@ final class OrderedPairIteratorTest {
             Arrays.<@Nullable Integer>asList(1, null, 3).iterator(),
             Arrays.asList(1, 2, 3).iterator());
     assertEquals(IPair.of(1, 1), opi.next());
-    assertTrue(opi.hasNext());
+    assertEquals(
+        "OrderedPairIterator: the first input iterator yielded null",
+        assertThrows(NullPointerException.class, opi::hasNext).getMessage());
     assertEquals(
         "OrderedPairIterator: the first input iterator yielded null",
         assertThrows(NullPointerException.class, opi::next).getMessage());
     // The iterator neither skips the null element nor returns a pair again.
-    assertTrue(opi.hasNext());
+    assertThrows(NullPointerException.class, opi::hasNext);
     assertThrows(NullPointerException.class, opi::next);
   }
 
@@ -262,9 +264,23 @@ final class OrderedPairIteratorTest {
     OrderedPairIterator<Integer> opi =
         new OrderedPairIterator<>(
             Arrays.asList(1).iterator(), Arrays.<@Nullable Integer>asList(null, 1).iterator());
-    assertTrue(opi.hasNext());
     assertEquals(
         "OrderedPairIterator: the second input iterator yielded null",
+        assertThrows(NullPointerException.class, opi::hasNext).getMessage());
+    assertEquals(
+        "OrderedPairIterator: the second input iterator yielded null",
+        assertThrows(NullPointerException.class, opi::next).getMessage());
+  }
+
+  @Test
+  @SuppressWarnings("nullness:type.arguments.not.inferred") // tests a forbidden null element
+  void testNullElementInBothInputs() {
+    OrderedPairIterator<Integer> opi =
+        new OrderedPairIterator<>(
+            Arrays.<@Nullable Integer>asList((Integer) null).iterator(),
+            Arrays.<@Nullable Integer>asList((Integer) null).iterator());
+    assertEquals(
+        "OrderedPairIterator: both input iterators yielded null",
         assertThrows(NullPointerException.class, opi::next).getMessage());
   }
 

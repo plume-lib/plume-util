@@ -882,7 +882,7 @@ final class ArraysPTest {
     try {
       ArraysP.fnInverse(new int[] {1, 0, 3, 0}, 4);
       throw new Error();
-    } catch (UnsupportedOperationException e) {
+    } catch (IllegalArgumentException e) {
       assertTrue(
           e.getMessage() != null && e.getMessage().equals("Not invertible; a[1]=0 and a[3]=0"));
     }
