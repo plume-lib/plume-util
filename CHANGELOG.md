@@ -51,6 +51,8 @@
 - `MapsP.mapToStringAndClassMultiLine()` prints each key and value shallowly:
   it prints a key or value that is a list, a map, or an array of objects using
   its own `toString()`, rather than showing each element and its class.
+- New static method `OrderedPairIterator.of()`, which is like the two-argument
+  constructor but requires at compile time that the elements are `Comparable`.
 - `ArraysP.fnInverse()` and `ArraysP.fnInversePermutation()` throw
   `IllegalArgumentException`, not `UnsupportedOperationException`, when the
   function is not invertible.
