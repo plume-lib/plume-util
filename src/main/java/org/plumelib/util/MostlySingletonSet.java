@@ -64,9 +64,14 @@ public final class MostlySingletonSet<T extends Object> extends AbstractMostlySi
   @SideEffectsOnly("this")
   private void makeNonSingleton() {
     state = State.ANY;
-    set = new LinkedHashSet<>();
+    // Populate the new set before storing it in `this.set`.  A call on `this.set` after storing a
+    // new object in it would be a side effect on the new object, which `@SideEffectsOnly("this")`
+    // does not permit, because a field of the new object might be an object that existed before
+    // the call.
+    LinkedHashSet<T> newSet = new LinkedHashSet<>();
     assert value != null : "@AssumeAssertion(nullness): SINGLETON => value != null";
-    set.add(value);
+    newSet.add(value);
+    set = newSet;
     value = null;
   }
 
