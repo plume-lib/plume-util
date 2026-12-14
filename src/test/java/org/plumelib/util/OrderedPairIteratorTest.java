@@ -177,6 +177,16 @@ final class OrderedPairIteratorTest {
   }
 
   @Test
+  void testOf() {
+    final int NULL = -2222;
+
+    compareOrderedPairIterator(
+        OrderedPairIterator.of(
+            Arrays.asList(1, 2, 3, 5).iterator(), Arrays.asList(1, 3, 5, 7, 9).iterator()),
+        new int[][] {{1, 1}, {2, NULL}, {3, 3}, {5, 5}, {NULL, 7}, {NULL, 9}});
+  }
+
+  @Test
   @SuppressWarnings("PMD.AvoidThrowingNullPointerException") // simulates a buggy comparator
   void testComparatorNullPointerException() {
     NullPointerException npe = new NullPointerException("from the comparator");

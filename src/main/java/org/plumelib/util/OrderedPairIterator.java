@@ -102,16 +102,36 @@ public class OrderedPairIterator<T extends Object>
    * of {@code itor1} with an element of {@code itor2}. To pair elements that are not {@code
    * Comparable}, use the constructor that takes a {@link Comparator}.
    *
+   * <p>This constructor cannot require at compile time that {@code T} implements {@code
+   * Comparable}, because a constructor cannot further bound the class's type parameter {@code T}.
+   * The static factory method {@link #of} does require it.
+   *
    * @param itor1 iterator for first elements of pairs
    * @param itor2 iterator for second elements of pairs
    */
-  // This constructor cannot require at compile time that T implements Comparable<? super T>,
-  // because a constructor cannot further bound the class's type parameter T.
   public @Unshrinkable OrderedPairIterator(Iterator<T> itor1, Iterator<T> itor2) {
     this.itor1 = itor1;
     this.itor2 = itor2;
     setnext1();
     setnext2();
+  }
+
+  /**
+   * Returns an iterator that pairs equal elements of {@code itor1} and {@code itor2}, according to
+   * their natural ordering. If an element has no equal element in the other iterator, then the
+   * iterator pairs the element with null.
+   *
+   * <p>This method behaves like the two-argument constructor, except that it requires at compile
+   * time that {@code T} implements {@code Comparable<? super T>}.
+   *
+   * @param <T> the element type of {@code itor1} and {@code itor2}
+   * @param itor1 iterator for first elements of pairs
+   * @param itor2 iterator for second elements of pairs
+   * @return an iterator that pairs equal elements of {@code itor1} and {@code itor2}
+   */
+  public static <T extends Comparable<? super T>> OrderedPairIterator<T> of(
+      Iterator<T> itor1, Iterator<T> itor2) {
+    return new OrderedPairIterator<>(itor1, itor2);
   }
 
   /**
