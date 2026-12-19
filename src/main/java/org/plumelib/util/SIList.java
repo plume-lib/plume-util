@@ -186,17 +186,22 @@ public abstract class SIList<E> implements Iterable<E>, Serializable {
    */
   private static <E2> SIList<E2> concatNonEmpty(List<SIList<E2>> lists) {
     int numLists = lists.size();
-    if (numLists == 0) {
-      return empty();
-    } else if (numLists == 1) {
-      return lists.get(0);
-    } else if (numLists == 2) {
-      SIList<E2> list2 = lists.get(1);
-      if (list2.size() == 1) {
-        @SuppressWarnings("index:argument") // SIList.size() is not recognized by the Index Checker
-        E2 list2elt = list2.get(0);
-        return lists.get(0).add(list2elt);
+    switch (numLists) {
+      case 0 -> {
+        return empty();
       }
+      case 1 -> {
+        return lists.get(0);
+      }
+      case 2 -> {
+        SIList<E2> list2 = lists.get(1);
+        if (list2.size() == 1) {
+          @SuppressWarnings("index:argument") // Index Checker does not understand SIList.size()
+          E2 list2elt = list2.get(0);
+          return lists.get(0).add(list2elt);
+        }
+      }
+      default -> {}
     }
     return new ListOfLists<>(new ArrayList<>(lists));
   }
