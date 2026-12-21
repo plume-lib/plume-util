@@ -1902,12 +1902,15 @@ public final class StringsP {
   public static String conjunction(
       String conjunction, List<? extends @Signed @PolyNull Object> elements) {
     int size = elements.size();
-    if (size == 0) {
-      throw new IllegalArgumentException("no elements passed to conjunction()");
-    } else if (size == 1) {
-      return Objects.toString(elements.get(0));
-    } else if (size == 2) {
-      return elements.get(0) + " " + conjunction + " " + elements.get(1);
+    switch (size) {
+      case 0 -> throw new IllegalArgumentException("no elements passed to conjunction()");
+      case 1 -> {
+        return Objects.toString(elements.get(0));
+      }
+      case 2 -> {
+        return elements.get(0) + " " + conjunction + " " + elements.get(1);
+      }
+      default -> {}
     }
 
     StringJoiner sj = new StringJoiner(", ");
