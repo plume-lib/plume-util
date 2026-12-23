@@ -63,10 +63,11 @@ public final class MostlySingletonSet<T extends Object> extends AbstractMostlySi
   /** Switch the representation of this from SINGLETON to ANY. */
   @SideEffectsOnly("this")
   private void makeNonSingleton() {
-    state = State.ANY;
-    set = new LinkedHashSet<>();
+    LinkedHashSet<T> newSet = new LinkedHashSet<>();
     assert value != null : "@AssumeAssertion(nullness): SINGLETON => value != null";
-    set.add(value);
+    newSet.add(value);
+    state = State.ANY;
+    set = newSet;
     value = null;
   }
 
