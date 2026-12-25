@@ -20,7 +20,6 @@ import java.util.NoSuchElementException;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.checkerframework.checker.index.qual.GTENegativeOne;
-import org.checkerframework.checker.index.qual.IndexFor;
 import org.checkerframework.checker.index.qual.IndexOrLow;
 import org.checkerframework.checker.index.qual.NonNegative;
 import org.checkerframework.checker.lock.qual.GuardSatisfied;
@@ -503,13 +502,11 @@ public class EntryReader extends LineNumberReader implements Iterable<String>, I
       // Multi-line comment comes first: strip one multi-line comment occurrence.
       // At this point ms must be non-null and must have had a successful find() earlier.
       assert ms != null : "@AssumeAssertion(nullness)";
-      @SuppressWarnings("index:assignment") // msEnd is an index into `line`
-      @IndexFor("line") int msStart = ms.start();
-      @SuppressWarnings("index:assignment") // msEnd is an index into `line`
-      @IndexFor("line") int msEnd = ms.end();
-
-      String prefix = line.substring(0, msStart);
-      line = line.substring(msEnd);
+      @SuppressWarnings("index:argument") // `ms` matched within `line`
+      String prefix = line.substring(0, ms.start());
+      @SuppressWarnings("index:argument") // `ms` matched within `line`
+      String afterCommentStart = line.substring(ms.end());
+      line = afterCommentStart;
 
       @SuppressWarnings("nullness") // if `multilineCommentStart` is non-null, so is `...End`
       @NonNull Pattern multilineCommentEnd = commentFormat.multilineCommentEnd();
@@ -517,9 +514,9 @@ public class EntryReader extends LineNumberReader implements Iterable<String>, I
       while (true) {
         Matcher me = multilineCommentEnd.matcher(line);
         if (me.find()) {
-          @SuppressWarnings("index:assignment") // msEnd is an index into `line`
-          @IndexFor("line") int meEnd = me.end();
-          line = line.substring(meEnd);
+          @SuppressWarnings("index:argument") // `me` matched within `line`
+          String afterCommentEnd = line.substring(me.end());
+          line = afterCommentEnd;
           break;
         }
 
