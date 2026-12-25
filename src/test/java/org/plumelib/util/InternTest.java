@@ -331,7 +331,7 @@ final class InternTest {
             (Object) new double[] {-0.0, Double.POSITIVE_INFINITY / Double.POSITIVE_INFINITY});
     assertTrue(da2Intern == da2OtherIntern);
 
-    @Interned Object[] oaOrig = {"foo", 1};
+    @Interned Object[] oaOrig = {"foo", Intern.intern(Integer.valueOf(1))};
     Object[] oaIntern = Intern.intern(oaOrig);
     Object oaObjIntern = Intern.intern((Object) oaOrig);
     assertTrue(oaIntern == oaObjIntern);
