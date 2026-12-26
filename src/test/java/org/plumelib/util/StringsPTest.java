@@ -21,6 +21,7 @@ import java.util.TreeMap;
 import java.util.regex.Pattern;
 import org.checkerframework.checker.index.qual.NonNegative;
 import org.checkerframework.checker.lock.qual.GuardSatisfied;
+import org.checkerframework.checker.modifiability.qual.Modifiable;
 import org.checkerframework.checker.nullness.qual.KeyFor;
 import org.checkerframework.common.value.qual.ArrayLen;
 import org.checkerframework.dataflow.qual.Pure;
@@ -613,7 +614,7 @@ final class StringsPTest {
   @SuppressWarnings("serial")
   static class ToStringDelegatesList extends ArrayList<Object> {
     /** Creates a ToStringDelegatesList. */
-    ToStringDelegatesList() {}
+    @Modifiable ToStringDelegatesList() {}
 
     @SuppressWarnings("lock") // test code
     @SideEffectFree
@@ -627,7 +628,7 @@ final class StringsPTest {
   @SuppressWarnings("serial")
   static class ToStringDelegatesMap extends HashMap<String, Object> {
     /** Creates a ToStringDelegatesMap. */
-    ToStringDelegatesMap() {}
+    @Modifiable ToStringDelegatesMap() {}
 
     @SuppressWarnings("lock") // test code
     @SideEffectFree
