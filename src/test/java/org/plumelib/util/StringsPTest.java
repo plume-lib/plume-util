@@ -21,6 +21,7 @@ import java.util.TreeMap;
 import java.util.regex.Pattern;
 import org.checkerframework.checker.index.qual.NonNegative;
 import org.checkerframework.checker.lock.qual.GuardSatisfied;
+import org.checkerframework.checker.modifiability.qual.Modifiable;
 import org.checkerframework.checker.nullness.qual.KeyFor;
 import org.checkerframework.common.value.qual.ArrayLen;
 import org.checkerframework.dataflow.qual.Pure;
@@ -557,6 +558,15 @@ final class StringsPTest {
     }
   }
 
+  /** A class whose {@code toString()} throws {@code NoClassDefFoundError}. */
+  static class ToStringThrowsLinkageError {
+    @SideEffectFree
+    @Override
+    public String toString(@GuardSatisfied ToStringThrowsLinkageError this) {
+      throw new NoClassDefFoundError();
+    }
+  }
+
   /** A class whose {@code toString()} returns null. */
   static class ToStringReturnsNull {
     @SuppressWarnings({
@@ -600,6 +610,68 @@ final class StringsPTest {
     }
   }
 
+  /** A list whose {@code toString()} calls {@code listToString()} on itself. */
+  @SuppressWarnings("serial")
+  static class ToStringDelegatesList extends ArrayList<Object> {
+    /** Creates a ToStringDelegatesList. */
+    @Modifiable ToStringDelegatesList() {}
+
+    @SuppressWarnings("lock") // test code
+    @SideEffectFree
+    @Override
+    public String toString(@GuardSatisfied ToStringDelegatesList this) {
+      return StringsP.listToString(this);
+    }
+  }
+
+  /** A map whose {@code toString()} calls {@code mapToStringAndClassMultiLine()} on itself. */
+  @SuppressWarnings("serial")
+  static class ToStringDelegatesMap extends HashMap<String, Object> {
+    /** Creates a ToStringDelegatesMap. */
+    @Modifiable ToStringDelegatesMap() {}
+
+    @SuppressWarnings("lock") // test code
+    @SideEffectFree
+    @Override
+    public String toString(@GuardSatisfied ToStringDelegatesMap this) {
+      return MapsP.mapToStringAndClassMultiLine(this);
+    }
+  }
+
+  /** Test printing a list or map whose {@code toString()} calls a method that shows elements. */
+  @Test
+  void test_toStringAndClass_delegatingToString() {
+    String listClass = " [" + ToStringDelegatesList.class + "]";
+    ToStringDelegatesList list = new ToStringDelegatesList();
+    list.add("a");
+    assertEquals("[a [class java.lang.String]]", StringsP.listToString(list));
+    assertEquals("[a [class java.lang.String]]" + listClass, StringsP.toStringAndClass(list, true));
+    assertEquals(
+        "[[a [class java.lang.String]]" + listClass + "]",
+        StringsP.listToString(Arrays.asList(list)));
+
+    // A list that contains itself is a cycle.
+    ToStringDelegatesList selfList = new ToStringDelegatesList();
+    selfList.add(selfList);
+    String selfListElements = "[cyclic_reference" + listClass + "]";
+    assertEquals(selfListElements, selfList.toString());
+    assertEquals(selfListElements + listClass, StringsP.toStringAndClass(selfList, true));
+    assertEquals(selfListElements + listClass, StringsP.toStringAndClass(selfList, false));
+
+    String mapClass = " [" + ToStringDelegatesMap.class + "]";
+    ToStringDelegatesMap map = new ToStringDelegatesMap();
+    map.put("k", "v");
+    assertEquals(
+        "k [class java.lang.String] => v [class java.lang.String]" + mapClass,
+        StringsP.toStringAndClass(map, true));
+
+    // A map that contains itself is a cycle.
+    map.put("k", map);
+    assertEquals(
+        "k [class java.lang.String] => cyclic_reference" + mapClass + mapClass,
+        StringsP.toStringAndClass(map, true));
+  }
+
   /** Test toStringAndClass(). */
   @Test
   void test_toStringAndClass() {
@@ -637,6 +709,9 @@ final class StringsPTest {
     assertThrows(
         OutOfMemoryError.class,
         () -> StringsP.toStringAndClass(Arrays.asList(new ToStringThrowsOutOfMemoryError())));
+    assertThrows(
+        NoClassDefFoundError.class,
+        () -> StringsP.toStringAndClass(new ToStringThrowsLinkageError()));
 
     // A toString() that calls toStringAndClass on its receiver.
     assertEquals(
@@ -656,6 +731,7 @@ final class StringsPTest {
             + "} [class java.util.TreeMap]",
         StringsP.toStringAndClass(new TreeMap<>(Map.of("k", new int[] {1, 2}))));
     assertEquals("[1, 2] [class [I]", StringsP.toStringAndClass(new int[] {1, 2}, true));
+    assertEquals("[a, \\n, b] [class [C]", StringsP.toStringAndClass(new char[] {'a', '\n', 'b'}));
 
     // A map that contains itself directly.
     Map<String, Object> selfMap = new HashMap<>();
@@ -737,7 +813,17 @@ final class StringsPTest {
   /** Test arrayToStringAndClass(). */
   @Test
   void test_arrayToStringAndClass() {
-    // Tests go here.
+    assertEquals("null", StringsP.arrayToStringAndClass(null));
+    assertEquals("[1, 2] [class [I]", StringsP.arrayToStringAndClass(new int[] {1, 2}));
+    assertEquals(
+        "[a [class java.lang.String], null] [class [Ljava.lang.String;]",
+        StringsP.arrayToStringAndClass(new String[] {"a", null}));
+    Object[] selfArray = new Object[1];
+    selfArray[0] = selfArray;
+    assertEquals(
+        "[cyclic_reference [class [Ljava.lang.Object;]] [class [Ljava.lang.Object;]",
+        StringsP.arrayToStringAndClass(selfArray));
+    assertThrows(IllegalArgumentException.class, () -> StringsP.arrayToStringAndClass("a"));
   }
 
   //
