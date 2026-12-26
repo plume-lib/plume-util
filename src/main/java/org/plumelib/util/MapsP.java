@@ -462,7 +462,7 @@ public final class MapsP {
   @SideEffectFree
   public static <K extends @Signed @Nullable Object, V extends @Signed @Nullable Object>
       String mapToStringAndClassMultiLine(Map<K, V> m, String linePrefix) {
-    return StringsP.printUnlessCyclic(
+    return StringsP.printElementsUnlessCyclic(
         m,
         () ->
             StringsP.printSafely(

@@ -609,6 +609,68 @@ final class StringsPTest {
     }
   }
 
+  /** A list whose {@code toString()} calls {@code listToString()} on itself. */
+  @SuppressWarnings("serial")
+  static class ToStringDelegatesList extends ArrayList<Object> {
+    /** Creates a ToStringDelegatesList. */
+    ToStringDelegatesList() {}
+
+    @SuppressWarnings("lock") // test code
+    @SideEffectFree
+    @Override
+    public String toString(@GuardSatisfied ToStringDelegatesList this) {
+      return StringsP.listToString(this);
+    }
+  }
+
+  /** A map whose {@code toString()} calls {@code mapToStringAndClassMultiLine()} on itself. */
+  @SuppressWarnings("serial")
+  static class ToStringDelegatesMap extends HashMap<String, Object> {
+    /** Creates a ToStringDelegatesMap. */
+    ToStringDelegatesMap() {}
+
+    @SuppressWarnings("lock") // test code
+    @SideEffectFree
+    @Override
+    public String toString(@GuardSatisfied ToStringDelegatesMap this) {
+      return MapsP.mapToStringAndClassMultiLine(this);
+    }
+  }
+
+  /** Test printing a list or map whose {@code toString()} calls a method that shows elements. */
+  @Test
+  void test_toStringAndClass_delegatingToString() {
+    String listClass = " [" + ToStringDelegatesList.class + "]";
+    ToStringDelegatesList list = new ToStringDelegatesList();
+    list.add("a");
+    assertEquals("[a [class java.lang.String]]", StringsP.listToString(list));
+    assertEquals("[a [class java.lang.String]]" + listClass, StringsP.toStringAndClass(list, true));
+    assertEquals(
+        "[[a [class java.lang.String]]" + listClass + "]",
+        StringsP.listToString(Arrays.asList(list)));
+
+    // A list that contains itself is a cycle.
+    ToStringDelegatesList selfList = new ToStringDelegatesList();
+    selfList.add(selfList);
+    String selfListElements = "[cyclic_reference" + listClass + "]";
+    assertEquals(selfListElements, selfList.toString());
+    assertEquals(selfListElements + listClass, StringsP.toStringAndClass(selfList, true));
+    assertEquals(selfListElements + listClass, StringsP.toStringAndClass(selfList, false));
+
+    String mapClass = " [" + ToStringDelegatesMap.class + "]";
+    ToStringDelegatesMap map = new ToStringDelegatesMap();
+    map.put("k", "v");
+    assertEquals(
+        "k [class java.lang.String] => v [class java.lang.String]" + mapClass,
+        StringsP.toStringAndClass(map, true));
+
+    // A map that contains itself is a cycle.
+    map.put("k", map);
+    assertEquals(
+        "k [class java.lang.String] => cyclic_reference" + mapClass + mapClass,
+        StringsP.toStringAndClass(map, true));
+  }
+
   /** Test toStringAndClass(). */
   @Test
   void test_toStringAndClass() {

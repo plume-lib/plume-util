@@ -1273,10 +1273,19 @@ public final class StringsP {
   }
 
   /**
-   * The values that calls to {@link #toStringAndClass(Object, boolean)} on the current thread are
-   * printing, outermost first.
+   * A value that is being printed.
+   *
+   * @param value the value
+   * @param showsElements true if the value's elements are being shown one by one; false if the
+   *     value's own {@code toString()} is being called
    */
-  private static final ThreadLocal<@Nullable @Modifiable @IteratorPolyMod List<Object>>
+  private record BeingPrinted(Object value, boolean showsElements) {}
+
+  /**
+   * The values that calls to {@link #printUnlessCyclic} on the current thread are printing,
+   * outermost first.
+   */
+  private static final ThreadLocal<@Nullable @Modifiable @IteratorPolyMod List<BeingPrinted>>
       valuesBeingPrinted = ThreadLocal.withInitial(() -> new ArrayList<>());
 
   /**
@@ -1326,7 +1335,24 @@ public final class StringsP {
       // An array of primitives cannot contain a cycle, and its toString() shows no elements.
       return arrayToStringAndClass(v);
     }
-    return printUnlessCyclic(v, () -> toStringAndClassNoCycle(v, vClass, shallow));
+    return printUnlessCyclic(v, !shallow, false, () -> toStringAndClassNoCycle(v, vClass, shallow));
+  }
+
+  /**
+   * Returns the result of the given printer, which shows the elements of the given list or map, or
+   * "cyclic_reference [CLASS]" if the value's elements are already being shown on the current
+   * thread. It is not a cycle if only the value's {@code toString()} is in progress, because {@code
+   * toString()} may be implemented by calling a method that shows the elements, such as {@link
+   * #listToString}.
+   *
+   * @param v a list or map
+   * @param printer a computation that returns a string representation of the value's elements
+   * @return the printer's result, or "cyclic_reference [CLASS]" if the value's elements are already
+   *     being shown
+   */
+  @SideEffectFree
+  static String printElementsUnlessCyclic(Object v, Supplier<String> printer) {
+    return printUnlessCyclic(v, true, true, printer);
   }
 
   /**
@@ -1335,6 +1361,10 @@ public final class StringsP {
    * progress on the current thread. While the printer runs, the value counts as being printed.
    *
    * @param v a value
+   * @param showsElements true if the printer shows the value's elements one by one, if it has any;
+   *     false if the printer calls the value's own {@code toString()}
+   * @param permitWithinToString if true, a call in progress on the value counts as a cycle only if
+   *     its {@code showsElements} is true
    * @param printer a computation that returns a string representation of the value
    * @return the printer's result, or "cyclic_reference [CLASS]" if the value is already being
    *     printed
@@ -1344,14 +1374,15 @@ public final class StringsP {
     "lock:method.guarantee.violated" // side effect to valuesBeingPrinted
   })
   @SideEffectFree
-  static String printUnlessCyclic(Object v, Supplier<String> printer) {
+  private static String printUnlessCyclic(
+      Object v, boolean showsElements, boolean permitWithinToString, Supplier<String> printer) {
     @SuppressWarnings("nullness:assignment") // withInitial() makes get() return non-null
-    @NonNull @Modifiable @IteratorPolyMod List<Object> beingPrinted = valuesBeingPrinted.get();
-    if (containsIdentical(beingPrinted, v)) {
+    @NonNull @Modifiable @IteratorPolyMod List<BeingPrinted> beingPrinted = valuesBeingPrinted.get();
+    if (isBeingPrinted(beingPrinted, v, permitWithinToString)) {
       return "cyclic_reference [" + v.getClass() + "]";
     }
     int numBeingPrinted = beingPrinted.size();
-    beingPrinted.add(v);
+    beingPrinted.add(new BeingPrinted(v, showsElements));
     try {
       return printer.get();
     } finally {
@@ -1364,20 +1395,22 @@ public final class StringsP {
   }
 
   /**
-   * Returns true if the list contains the given value, compared by identity.
+   * Returns true if the list contains an entry for the given value, compared by identity.
    *
-   * @param lst a list
+   * @param beingPrinted the values that are being printed
    * @param v the value to search for
-   * @return true if the list contains the given value, compared by identity
+   * @param onlyShowsElements if true, ignore entries whose {@code showsElements} is false
+   * @return true if the list contains an entry for the given value, compared by identity
    */
   @SuppressWarnings({
     "interning:not.interned", // compares by identity
     "ReferenceEquality" // compares by identity
   })
   @Pure
-  private static boolean containsIdentical(List<Object> lst, Object v) {
-    for (Object o : lst) {
-      if (o == v) {
+  private static boolean isBeingPrinted(
+      List<BeingPrinted> beingPrinted, Object v, boolean onlyShowsElements) {
+    for (BeingPrinted bp : beingPrinted) {
+      if (bp.value() == v && (bp.showsElements() || !onlyShowsElements)) {
         return true;
       }
     }
@@ -1519,7 +1552,7 @@ public final class StringsP {
     if (lst == null) {
       return "null";
     }
-    return printUnlessCyclic(
+    return printElementsUnlessCyclic(
         lst,
         () ->
             printSafely(
