@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
+import org.checkerframework.checker.modifiability.qual.IteratorPolyMod;
+import org.checkerframework.checker.modifiability.qual.Modifiable;
 import org.checkerframework.checker.mustcall.qual.MustCallUnknown;
 import org.checkerframework.checker.nullness.qual.Nullable;
 import org.checkerframework.checker.signedness.qual.Signed;
@@ -48,7 +50,8 @@ public final class ToStringComparator implements Comparator<Object> {
    * @return the elements, sorted according to {@code toString()}
    */
   @SuppressWarnings("nullness:argument") // Comparator should be @Contravariant.
-  public static <T extends @Nullable @Signed Object> List<T> sorted(Iterable<T> in) {
+  public static <T extends @Nullable @Signed Object> @Modifiable @IteratorPolyMod List<T> sorted(
+      Iterable<T> in) {
     List<T> result = new ArrayList<>();
     for (T object : in) {
       result.add(object);

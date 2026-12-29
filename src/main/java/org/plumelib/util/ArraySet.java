@@ -20,6 +20,7 @@ import org.checkerframework.checker.index.qual.NonNegative;
 import org.checkerframework.checker.lock.qual.GuardSatisfied;
 import org.checkerframework.checker.modifiability.qual.Growable;
 import org.checkerframework.checker.modifiability.qual.IteratorPolyMod;
+import org.checkerframework.checker.modifiability.qual.Modifiable;
 import org.checkerframework.checker.modifiability.qual.Shrinkable;
 import org.checkerframework.checker.nullness.qual.EnsuresNonNull;
 import org.checkerframework.checker.nullness.qual.EnsuresNonNullIf;
@@ -160,8 +161,8 @@ public class ArraySet<E extends @UnknownSignedness @Nullable Object> extends Abs
    * @param capacity the expected maximum number of elements in the set
    * @return a new ArraySet or HashSet with the given capacity
    */
-  public static <E extends @Nullable @UnknownSignedness Object> Set<E> newArraySetOrHashSet(
-      int capacity) {
+  public static <E extends @Nullable @UnknownSignedness Object>
+      @Modifiable @IteratorPolyMod Set<E> newArraySetOrHashSet(int capacity) {
     if (capacity <= 4) {
       return new ArraySet<>(capacity);
     } else {
@@ -177,8 +178,8 @@ public class ArraySet<E extends @UnknownSignedness @Nullable Object> extends Abs
    * @param s the elements to put in the returned set
    * @return a new ArraySet or HashSet with the given elements
    */
-  public static <E extends @Nullable @UnknownSignedness Object> Set<E> newArraySetOrHashSet(
-      Collection<E> s) {
+  public static <E extends @Nullable @UnknownSignedness Object>
+      @Modifiable @IteratorPolyMod Set<E> newArraySetOrHashSet(Collection<E> s) {
     if (s.size() <= 4) {
       return new ArraySet<>(s);
     } else {
@@ -194,8 +195,8 @@ public class ArraySet<E extends @UnknownSignedness @Nullable Object> extends Abs
    * @param capacity the expected maximum number of elements in the set
    * @return a new ArraySet or LinkedHashSet with the given capacity
    */
-  public static <E extends @Nullable @UnknownSignedness Object> Set<E> newArraySetOrLinkedHashSet(
-      int capacity) {
+  public static <E extends @Nullable @UnknownSignedness Object>
+      @Modifiable @IteratorPolyMod Set<E> newArraySetOrLinkedHashSet(int capacity) {
     if (capacity <= 4) {
       return new ArraySet<>(capacity);
     } else {
@@ -211,8 +212,8 @@ public class ArraySet<E extends @UnknownSignedness @Nullable Object> extends Abs
    * @param s the elements to put in the returned set
    * @return a new ArraySet or LinkedHashSet with the given elements
    */
-  public static <E extends @Nullable @UnknownSignedness Object> Set<E> newArraySetOrLinkedHashSet(
-      Collection<E> s) {
+  public static <E extends @Nullable @UnknownSignedness Object>
+      @Modifiable @IteratorPolyMod Set<E> newArraySetOrLinkedHashSet(Collection<E> s) {
     if (s.size() <= 4) {
       return new ArraySet<>(s);
     } else {
