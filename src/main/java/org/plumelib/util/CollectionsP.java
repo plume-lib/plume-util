@@ -30,7 +30,6 @@ import org.checkerframework.checker.modifiability.qual.Growable;
 import org.checkerframework.checker.modifiability.qual.IteratorPolyMod;
 import org.checkerframework.checker.modifiability.qual.Modifiable;
 import org.checkerframework.checker.modifiability.qual.PreservesModifiability;
-import org.checkerframework.checker.modifiability.qual.Replaceable;
 import org.checkerframework.checker.modifiability.qual.Shrinkable;
 import org.checkerframework.checker.modifiability.qual.Unshrinkable;
 import org.checkerframework.checker.mustcall.qual.MustCallUnknown;
@@ -264,7 +263,7 @@ public final class CollectionsP {
    * @param c a comparator used to sort the returned list
    * @return a sorted version of the list
    */
-  public static <T> @Growable @Replaceable @IteratorPolyMod List<T> sorted(
+  public static <T> @Modifiable @IteratorPolyMod List<T> sorted(
       Collection<T> l, Comparator<@MustCallUnknown ? super T> c) {
     List<T> result = new ArrayList<>(l);
     Collections.sort(result, c);
@@ -665,7 +664,7 @@ public final class CollectionsP {
   public static <
           @KeyForBottom FROM extends @Nullable @UnknownKeyFor Object,
           @KeyForBottom TO extends @Nullable @UnknownKeyFor Object>
-      List<TO> transform(
+      @Modifiable @IteratorPolyMod List<TO> transform(
           Iterable<FROM> iterable, Function<@MustCallUnknown ? super FROM, ? extends TO> f) {
     return mapList(f, iterable);
   }
