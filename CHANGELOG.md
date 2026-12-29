@@ -4,19 +4,26 @@
 
 - Tested under Java 27.
 - Requires Java 21 to run.
+- New class `IdentityBiMap`, a bidirectional map that compares keys and values
+  by identity.
+- New methods:
+  - `FilesP.replaceFile()` moves a file over another, atomically if possible,
+    keeping the replaced file's owner, group, and POSIX permissions where
+    possible.
+  - `OrderedPairIterator.of()` is like the two-argument constructor but requires
+    at compile time that the elements are `Comparable`.
 - Renamed final static fields to SCREAMING_CASE, such as `it` to `IT`.
   The old names remain but are deprecated.
 - Converted classes to records; their fields are now accessor methods:
   - `EntryReader.EntryFormat`
   - `EntryReader.CommentFormat`
-- `ArrayMap` no longer extends `AbstractMap`; it implements `Map` directly.
-  This makes every `ArrayMap` smaller.
-- `ArrayMap` caches its keys' hash codes, making lookups faster.
-  As with `HashMap`, a key's hash code must be consistent with `equals` and
-  must not change while the key is in the map.
-- `new ArrayMap()` allocates no storage until the first mapping is added.
-- New class `IdentityBiMap`, a bidirectional map that compares keys and values
-  by identity.
+- `ArrayMap` changes:
+  - `ArrayMap` no longer extends `AbstractMap`; it implements `Map` directly.
+    This makes every `ArrayMap` smaller.
+  - `ArrayMap` caches its keys' hash codes, making lookups faster.
+    As with `HashMap`, a key's hash code must be consistent with `equals` and
+    must not change while the key is in the map.
+  - `new ArrayMap()` allocates no storage until the first mapping is added.
 - `Intern.isInterned()` no longer interns its argument (except for a `String`),
   so it returns false for a value that is equal to no interned value, if the
   value's type has an intern table (such as `Integer` or `int[]`).
@@ -30,9 +37,6 @@
   `OrderedPairIterator` dropped the input iterator's remaining elements.
   Now, after an input iterator yields null, `hasNext()` and `next()` throw
   `NullPointerException`.
-- New method `FilesP.replaceFile()` moves a file over another, atomically if
-  possible, keeping the replaced file's owner, group, and POSIX permissions
-  where possible.
 - `StringsP.toStringAndClass()` changes:
   - If a value's `toString()` calls `toStringAndClass()` on the same value,
     directly or via other values, the inner call returns
@@ -47,8 +51,6 @@
 - `MapsP.mapToStringAndClassMultiLine()` prints each key and value shallowly:
   it prints a key or value that is a list, a map, or an array of objects using
   its own `toString()`, rather than showing each element and its class.
-- New static method `OrderedPairIterator.of()`, which is like the two-argument
-  constructor but requires at compile time that the elements are `Comparable`.
 - `ArraysP.fnInverse()` and `ArraysP.fnInversePermutation()` throw
   `IllegalArgumentException`, not `UnsupportedOperationException`, when the
   function is not invertible.
