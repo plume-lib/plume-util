@@ -219,7 +219,7 @@ public final class MapsP {
    * @param size size of the cache
    * @return a new cache with the provided size
    */
-  public static <K, V> Map<K, V> createLruCache(@Positive int size) {
+  public static <K, V> @Modifiable Map<K, V> createLruCache(@Positive int size) {
     return new LinkedHashMap<>(size, .75F, true) {
 
       private static final long serialVersionUID = 5261489276168775084L;

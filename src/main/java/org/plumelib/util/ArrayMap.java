@@ -196,7 +196,7 @@ public class ArrayMap<K extends @UnknownSignedness Object, V extends @UnknownSig
    * @param capacity the expected maximum number of mappings in the map
    * @return a new ArrayMap or HashMap with the given capacity
    */
-  public static <K, V> Map<K, V> newArrayMapOrHashMap(int capacity) {
+  public static <K, V> @Modifiable Map<K, V> newArrayMapOrHashMap(int capacity) {
     if (capacity <= 4) {
       return new ArrayMap<>(capacity);
     } else {
@@ -213,7 +213,7 @@ public class ArrayMap<K extends @UnknownSignedness Object, V extends @UnknownSig
    * @param m the mappings to put in the returned map
    * @return a new ArrayMap or HashMap with the given mappings
    */
-  public static <K, V> Map<K, V> newArrayMapOrHashMap(Map<K, V> m) {
+  public static <K, V> @Modifiable Map<K, V> newArrayMapOrHashMap(Map<K, V> m) {
     if (m.size() <= 4) {
       return new ArrayMap<>(m);
     } else {
@@ -230,7 +230,7 @@ public class ArrayMap<K extends @UnknownSignedness Object, V extends @UnknownSig
    * @param capacity the expected maximum number of mappings in the map
    * @return a new ArrayMap or LinkedHashMap with the given capacity
    */
-  public static <K, V> Map<K, V> newArrayMapOrLinkedHashMap(int capacity) {
+  public static <K, V> @Modifiable Map<K, V> newArrayMapOrLinkedHashMap(int capacity) {
     if (capacity <= 4) {
       return new ArrayMap<>(capacity);
     } else {
@@ -247,7 +247,7 @@ public class ArrayMap<K extends @UnknownSignedness Object, V extends @UnknownSig
    * @param m the mappings to put in the returned map
    * @return a new ArrayMap or LinkedHashMap with the given mappings
    */
-  public static <K, V> Map<K, V> newArrayMapOrLinkedHashMap(Map<K, V> m) {
+  public static <K, V> @Modifiable Map<K, V> newArrayMapOrLinkedHashMap(Map<K, V> m) {
     if (m.size() <= 4) {
       return new ArrayMap<>(m);
     } else {

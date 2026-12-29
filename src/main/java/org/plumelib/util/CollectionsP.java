@@ -203,6 +203,7 @@ public final class CollectionsP {
    * @param values a collection
    * @return the values, with duplicates removed
    */
+  @PreservesModifiability
   public static <T extends Comparable<T>> List<T> withoutDuplicatesSorted(Collection<T> values) {
     // This adds O(n) time cost, and has the benefit of sometimes avoiding allocating a TreeSet.
     if (isSortedNoDuplicates(values)) {
@@ -234,6 +235,7 @@ public final class CollectionsP {
    * @param values a collection
    * @return the values, with duplicates removed
    */
+  @PreservesModifiability
   public static <T extends Comparable<T>> List<T> withoutDuplicatesComparable(
       Collection<T> values) {
     // This adds O(n) time cost, and has the benefit of sometimes avoiding allocating a TreeSet.
@@ -480,7 +482,8 @@ public final class CollectionsP {
   public static <
           @KeyForBottom FROM extends @Nullable @UnknownKeyFor Object,
           @KeyForBottom TO extends @Nullable @UnknownKeyFor Object>
-      List<TO> mapList(Function<? super FROM, ? extends TO> f, Iterable<FROM> iterable) {
+      @Modifiable @IteratorPolyMod List<TO> mapList(
+          Function<? super FROM, ? extends TO> f, Iterable<FROM> iterable) {
     return mapList(f, iterable, false);
   }
 
@@ -501,7 +504,7 @@ public final class CollectionsP {
   public static <
           @KeyForBottom FROM extends @Nullable @UnknownKeyFor Object,
           @KeyForBottom TO extends @Nullable @UnknownKeyFor Object>
-      List<@NonNull TO> mapListRemoveNull(
+      @Modifiable @IteratorPolyMod List<@NonNull TO> mapListRemoveNull(
           Function<? super FROM, ? extends TO> f, Iterable<FROM> iterable) {
     return mapList(f, iterable, true);
   }
@@ -520,7 +523,7 @@ public final class CollectionsP {
   private static <
           @KeyForBottom FROM extends @Nullable @UnknownKeyFor Object,
           @KeyForBottom TO extends @Nullable @UnknownKeyFor Object>
-      List<TO> mapList(
+      @Modifiable @IteratorPolyMod List<TO> mapList(
           Function<? super FROM, ? extends TO> f, Iterable<FROM> iterable, boolean removeNull) {
 
     List<TO> result;
@@ -575,7 +578,7 @@ public final class CollectionsP {
   public static <
           @KeyForBottom FROM extends @Nullable @UnknownKeyFor Object,
           @KeyForBottom TO extends @Nullable @UnknownKeyFor Object>
-      List<TO> mapList(
+      @Modifiable @IteratorPolyMod List<TO> mapList(
           @MustCallUnknown Function<@MustCallUnknown ? super FROM, ? extends TO> f, FROM[] a) {
     return mapList(f, a, false);
   }
@@ -597,7 +600,7 @@ public final class CollectionsP {
   public static <
           @KeyForBottom FROM extends @Nullable @UnknownKeyFor Object,
           @KeyForBottom TO extends @Nullable @UnknownKeyFor Object>
-      List<@NonNull TO> mapListRemoveNull(
+      @Modifiable @IteratorPolyMod List<@NonNull TO> mapListRemoveNull(
           @MustCallUnknown Function<@MustCallUnknown ? super FROM, ? extends TO> f, FROM[] a) {
     return mapList(f, a, true);
   }
@@ -616,7 +619,7 @@ public final class CollectionsP {
   private static <
           @KeyForBottom FROM extends @Nullable @UnknownKeyFor Object,
           @KeyForBottom TO extends @Nullable @UnknownKeyFor Object>
-      List<TO> mapList(
+      @Modifiable @IteratorPolyMod List<TO> mapList(
           @MustCallUnknown Function<@MustCallUnknown ? super FROM, ? extends TO> f,
           FROM[] a,
           boolean removeNull) {
@@ -1217,7 +1220,7 @@ public final class CollectionsP {
    * @return a new list containing the list elements and the last element, in that order
    */
   @SuppressWarnings("unchecked")
-  public static <T> List<T> append(Collection<T> list, T lastElt) {
+  public static <T> @Modifiable @IteratorPolyMod List<T> append(Collection<T> list, T lastElt) {
     List<T> result = new ArrayList<>(list.size() + 1);
     result.addAll(list);
     result.add(lastElt);
@@ -2002,7 +2005,8 @@ public final class CollectionsP {
    * @param c2 the second collection
    * @return a duplicate-free list that is the union of the given collections
    */
-  public static <T> List<T> listUnion(Collection<T> c1, Collection<T> c2) {
+  public static <T> @Modifiable @IteratorPolyMod List<T> listUnion(
+      Collection<T> c1, Collection<T> c2) {
     // TODO: use a set if the collection sizes are big enough, to avoid quadratic time complexity.
     List<T> result = new ArrayList<>(c1.size() + c2.size());
     adjoinAll(result, c1);
@@ -2020,7 +2024,8 @@ public final class CollectionsP {
    * @param c2 the second collection
    * @return a duplicate-free list that is the intersection of the given collections
    */
-  public static <T> List<T> listIntersection(Collection<T> c1, Collection<T> c2) {
+  public static <T> @Modifiable @IteratorPolyMod List<T> listIntersection(
+      Collection<T> c1, Collection<T> c2) {
     // TODO: use a set if the collection sizes are big enough, to avoid quadratic time complexity.
     List<T> result = new ArrayList<>(c1.size());
     adjoinAll(result, c1);
