@@ -30,6 +30,10 @@ public interface DeepCopyable<T> {
    * @return the deep copy of a non-null argument, or {@code null} for a {@code null} argument
    * @param <T2> the type of the object
    */
+  @SuppressWarnings({
+    "nullness:return", // deepCopy() returns null only if T2 is instantiated as nullable
+    "nullness:unneeded.suppression" // Checker Framework 4.5.0 and earlier do not need the above
+  })
   static <T2 extends @Nullable DeepCopyable<T2>> @PolyNull T2 deepCopyOrNull(@PolyNull T2 object) {
     if (object == null) {
       return null;
